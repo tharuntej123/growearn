@@ -94,7 +94,6 @@ async function runPerformanceBenchmarks() {
 
   const results: MetricResult[] = [];
 
-  // 1. Authentication Benchmark
   console.log('1. Running Benchmark: Authentication & Token Verification...');
   const authUser = await prisma.user.findFirst();
   const authMetric = await concurrentBenchmark('Auth Verification', async () => {
@@ -107,21 +106,18 @@ async function runPerformanceBenchmarks() {
   }, 20, 5);
   results.push(authMetric);
 
-  // 2. Course Retrieval Benchmark
   console.log('2. Running Benchmark: Course Multi-Filter Retrieval...');
   const courseMetric = await concurrentBenchmark('Course Retrieval', async () => {
     await CourseRepository.getAllCourses({ search: 'Java' });
   }, 20, 4);
   results.push(courseMetric);
 
-  // 3. Learner RAG Recommendation Pipeline
   console.log('3. Running Benchmark: Learner RAG Multi-Signal Pipeline...');
   const learnerRagMetric = await concurrentBenchmark('Learner Skill RAG Pipeline', async () => {
     await SkillRAGService.querySkillRAG('Java', 'Intermediate');
   }, 15, 3);
   results.push(learnerRagMetric);
 
-  // 4. Freelancer RAG Recommendation Pipeline
   console.log('4. Running Benchmark: Freelancer Job RAG Pipeline...');
   const freelancerUser = await prisma.user.findFirst({
     where: { role: 'FREELANCER' },
@@ -134,7 +130,6 @@ async function runPerformanceBenchmarks() {
   }, 15, 3);
   results.push(freelancerMetric);
 
-  // 5. Company Candidate Matching Benchmark
   console.log('5. Running Benchmark: Company Candidate Hybrid Matching...');
   const sampleJob = await prisma.job.findFirst({ include: { skills: { include: { skill: true } } } });
   const companyMetric = await concurrentBenchmark('Company Candidate Matching', async () => {
@@ -163,7 +158,6 @@ async function runPerformanceBenchmarks() {
   }, 15, 3);
   results.push(companyMetric);
 
-  // 6. Payment Query & Order Lookup Benchmark
   console.log('6. Running Benchmark: Payment Orders & Integrity Lookup...');
   const paymentMetric = await concurrentBenchmark('Payment Orders Query', async () => {
     await prisma.paymentOrder.findMany({ take: 10, orderBy: { createdAt: 'desc' } });

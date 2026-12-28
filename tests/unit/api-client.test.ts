@@ -4,11 +4,9 @@ import { z } from 'zod';
 async function runApiClientTests() {
   console.log('🧪 Running ApiClient Verification Tests...');
 
-  // Mock global fetch
   const originalFetch = global.fetch;
 
   try {
-    // 1. Success test with schema
     const testSchema = z.object({ id: z.string(), title: z.string() });
     global.fetch = async () =>
       new Response(JSON.stringify({ success: true, data: { id: 'c1', title: 'React 19' } }), {

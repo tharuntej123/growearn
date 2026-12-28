@@ -44,7 +44,6 @@ async function runProductionRAGVerification() {
     return;
   }
 
-  // 1. Test pgvector count
   const chunkCount = await PgVectorStore.countChunks();
   console.log(`📊 Total pgvector chunks in PostgreSQL database: ${chunkCount}`);
   if (chunkCount < 10) {

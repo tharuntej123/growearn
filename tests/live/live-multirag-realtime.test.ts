@@ -1,6 +1,4 @@
-// Automated End-to-End Multi-RAG Real-Time Ingestion and Retrieval Verification Test.
-// Verifies that new Mentors, Jobs, Courses, and Candidates are automatically embedded via BGE-M3 (1024 dims)
-// and immediately discoverable across the platform.
+// Multi-RAG ingestion and retrieval test using BGE-M3 (1024 dims).
 
 import { prisma } from '@/lib/prisma';
 import { JobRepository } from '@/repositories/job.repository';
@@ -22,9 +20,6 @@ async function runLiveMultiRAGTest() {
 
   const timestamp = Date.now();
 
-  // --------------------------------------------------------------------------
-  // 1. TEST REAL-TIME JOB INGESTION & RECOMMENDATION
-  // --------------------------------------------------------------------------
   console.log('--- 1. TESTING REAL-TIME JOB INGESTION & FREELANCER DISCOVERY ---');
   let employer = await prisma.user.findFirst({ where: { role: 'COMPANY' } });
   if (!employer) {
