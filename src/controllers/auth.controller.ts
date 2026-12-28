@@ -14,10 +14,9 @@ import {
 } from '@/lib/auth';
 import { enforceRateLimit } from '@/lib/rate-limiter';
 
-// Helper to validate redirects and prevent Open Redirect attacks
+// Reject protocol-relative or backslash paths to prevent open redirects.
 function sanitizeRedirect(urlStr?: string | null): string | null {
   if (!urlStr) return null;
-  // Only allow relative paths starting with a single '/'
   if (urlStr.startsWith('/') && !urlStr.startsWith('//') && !urlStr.includes('\\')) {
     return urlStr;
   }
@@ -25,10 +24,6 @@ function sanitizeRedirect(urlStr?: string | null): string | null {
 }
 
 export class AuthController {
-  /**
-   * Initiates Google OAuth: generates PKCE, signs state, sets temporary state cookie,
-   * and redirects user to Google's consent screen (or returns authUrl).
-   */
   static async googleInit(req: NextRequest) {
     try {
       const { searchParams } = new URL(req.url);
@@ -43,7 +38,6 @@ export class AuthController {
         redirectUrl,
       });
 
-      // If client requests JSON
       if (req.headers.get('accept')?.includes('application/json')) {
         const response = apiSuccess({ authUrl });
         response.cookies.set(OAUTH_STATE_COOKIE_NAME, stateToken, {
@@ -56,7 +50,6 @@ export class AuthController {
         return response;
       }
 
-      // Default: Direct 302 redirect to Google OAuth
       const response = NextResponse.redirect(authUrl);
       response.cookies.set(OAUTH_STATE_COOKIE_NAME, stateToken, {
         httpOnly: true,
