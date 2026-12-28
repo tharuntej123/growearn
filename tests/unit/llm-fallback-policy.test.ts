@@ -17,7 +17,7 @@ export async function runFallbackPolicyTests() {
   }
   console.log('  ✅ 429 and 5xx transient server errors trigger fallback.');
 
-  // 2. Errors that MUST NOT trigger fallback (fail immediately)
+  // Errors that should not trigger fallback (fail immediately)
   const fatalCodes = [400, 401, 403, 404, 422];
   for (const code of fatalCodes) {
     assert.strictEqual(
@@ -28,7 +28,7 @@ export async function runFallbackPolicyTests() {
   }
   console.log('  ✅ 400 and 401 client/auth errors fail immediately without fallback.');
 
-  // 3. Error objects and exception messages
+  // Error objects and exception messages
   assert.strictEqual(
     LLMFallbackPolicy.shouldTriggerFallback(new Error('Rate limit exceeded (429)')),
     true
