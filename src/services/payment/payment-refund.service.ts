@@ -3,8 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { PaymentProviderFactory } from './payment-provider.factory';
 
 export class PaymentRefundService {
-  // Production-safe Refund Processing via Cashfree Refund API.
-  // Requires ADMIN or INSTRUCTOR/MENTOR role. Disallows arbitrary buyers from self-issuing refunds.
+  // Only admins or the seller (course instructor / mentor) can initiate refunds.
   public static async processRefund(params: {
     paymentId: string;
     amount?: number;
@@ -31,7 +30,6 @@ export class PaymentRefundService {
       throw new Error('Payment record not found');
     }
 
-    // RBAC / Authorization check: Only ADMIN or the course instructor / mentor offering the service can process refunds
     const isAdmin = params.requestingUserRole === 'ADMIN';
     const isInstructor = payment.course?.instructorId === params.requestingUserId;
     const isMentor = payment.mentorProfile?.userId === params.requestingUserId;

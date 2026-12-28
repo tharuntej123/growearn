@@ -1,5 +1,3 @@
-// Official PaymentProvider interface for GrowEarn live Cashfree marketplace payments.
-
 export type PaymentProviderName = 'CASHFREE';
 
 export interface CreateOrderParams {

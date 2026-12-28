@@ -1,5 +1,3 @@
-// Official Production Cashfree Payment Provider Implementation (v2023-08-01).
-
 import crypto from 'crypto';
 import {
   IPaymentProvider,
@@ -30,14 +28,12 @@ export class CashfreePaymentProvider implements IPaymentProvider {
     this.environment = rawEnv === 'production' ? 'production' : 'sandbox';
     this.apiVersion = (process.env.CASHFREE_API_VERSION || '2023-08-01').trim();
 
-    // Strict environment-to-endpoint resolution
     if (this.environment === 'production') {
       this.baseUrl = 'https://api.cashfree.com/pg';
     } else {
       this.baseUrl = 'https://sandbox.cashfree.com/pg';
     }
 
-    // Critical Startup / Configuration Invariant Assertions
     if (this.environment === 'production' && !this.baseUrl.startsWith('https://api.cashfree.com')) {
       throw new Error(
         'FATAL CONFIGURATION ERROR: Cashfree production environment MUST use official production endpoint https://api.cashfree.com/pg'
@@ -86,7 +82,6 @@ export class CashfreePaymentProvider implements IPaymentProvider {
     return (this.clientSecret || process.env.CASHFREE_CLIENT_SECRET || '').trim();
   }
 
-  // Validate configuration and enforce fail-closed production readiness.
   public validateConfiguration(): void {
     if (this.environment === 'production') {
       if (!this.isConfigured()) {
@@ -120,7 +115,6 @@ export class CashfreePaymentProvider implements IPaymentProvider {
     };
   }
 
-  // Create an authentic order on Cashfree Payments API.
   public async createOrder(params: CreateOrderParams): Promise<ProviderOrderResponse> {
     this.validateConfiguration();
 

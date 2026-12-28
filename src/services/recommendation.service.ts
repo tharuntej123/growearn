@@ -33,9 +33,7 @@ export interface ScoredJob {
 }
 
 export class RecommendationService {
-  // Professional/Freelancer RAG job recommendation pipeline.
-  // Uses real OpenAI embeddings + pgvector cosine similarity <=> when enabled,
-  // combined with deterministic skill overlap, experience, and location scoring.
+  // Ranks jobs using pgvector similarity when available, mixed with skill overlap, experience, and location.
   static async getJobs(
     userContext: UserAIContext | null,
     limit = 10,
@@ -62,7 +60,6 @@ export class RecommendationService {
       ];
     }
 
-    // Concurrently fetch jobs and calculate vector similarities if embeddings enabled
     const vectorSimilarities: Record<string, number> = {};
     let isSemanticVectorActive = false;
 
@@ -102,7 +99,7 @@ export class RecommendationService {
               isSemanticVectorActive = Object.keys(vectorSimilarities).length > 0;
             }
           } catch {
-            // Fall back gracefully to deterministic skill overlap
+            // Fall back to deterministic skill overlap if vector search fails.
           }
         }
       })(),

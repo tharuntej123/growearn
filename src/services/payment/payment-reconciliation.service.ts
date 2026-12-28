@@ -3,8 +3,7 @@ import { PaymentProviderFactory } from './payment-provider.factory';
 import { ReconciliationItem, PaymentReconciliationReport } from './payment.service';
 
 export class PaymentReconciliationService {
-  // Admin-safe Payment Reconciliation.
-  // Compares internal PostgreSQL state against official Cashfree API order & payment data.
+  // Compares local payment orders against Cashfree server state (admin only).
   public static async reconcilePayment(
     orderIdOrPaymentId: string,
     requestingUserId: string,

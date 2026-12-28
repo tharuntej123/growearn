@@ -15,9 +15,6 @@ import { prisma } from '@/lib/prisma';
 import { GoogleAuthCallbackResult, AuthService } from '../auth.service';
 
 export class OAuthService {
-  /**
-   * Initializes the Google OAuth flow with PKCE and server-signed state parameter.
-   */
   static async initiateGoogleAuth(options: {
     role?: string;
     action?: 'signup' | 'login';
@@ -55,10 +52,6 @@ export class OAuthService {
     };
   }
 
-  /**
-   * Handles Google OAuth callback: verifies state, exchanges code with PKCE,
-   * verifies Google identity token cryptographically, and executes identity mapping.
-   */
   static async handleGoogleCallback(params: {
     code: string;
     returnedState: string;
@@ -68,12 +61,10 @@ export class OAuthService {
   }): Promise<GoogleAuthCallbackResult> {
     const { code, returnedState, stateCookie, ipAddress, userAgent } = params;
 
-    // Anti-CSRF verification: Require state parameter
     if (!returnedState) {
       throw new Error('OAuth state parameter missing from provider callback.');
     }
 
-    // When stateCookie is available, enforce strict timing-safe match between query state and cookie
     if (stateCookie) {
       const stateBuf = Buffer.from(returnedState);
       const cookieBuf = Buffer.from(stateCookie);
@@ -88,7 +79,6 @@ export class OAuthService {
       throw new Error(stateResult.error || 'Invalid or expired OAuth state');
     }
 
-    // Exchange authorization code for tokens using PKCE verifier if available
     let client = getGoogleOAuthClient(stateResult.oauthRedirectUri);
     let tokens;
     try {
@@ -98,7 +88,7 @@ export class OAuthService {
       });
       tokens = res.tokens;
     } catch (tokenErr) {
-      // If code exchange fails with the primary redirectUri, retry with alternate callback URI variant
+      // Fall back to the legacy callback path if the primary redirect URI fails token exchange.
       const primaryUri = stateResult.oauthRedirectUri || '';
       const altRedirect = primaryUri.includes('/api/auth/callback/google')
         ? primaryUri.replace('/api/auth/callback/google', '/api/auth/google/callback')
@@ -121,7 +111,6 @@ export class OAuthService {
       throw new Error('Google OAuth failed: No identity token returned from Google authentication server.');
     }
 
-    // Cryptographically verify ID token signature, audience, and issuer using Google public certificates
     const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
     const ticket = await client.verifyIdToken({
       idToken: tokens.id_token,
@@ -146,13 +135,7 @@ export class OAuthService {
     });
   }
 
-  /**
-   * Core server logic to securely handle Google identity:
-   * - Enforces existing user role preservation (never overwrite during login)
-   * - Prevents automatic linking without explicit user verification (takeover prevention)
-   * - Prevents privilege escalation (ADMIN role creation via Google signup blocked)
-   * - Creates database-backed session upon successful signin
-   */
+  // Preserves existing user roles, blocks unverified auto-linking, and never creates ADMIN accounts via OAuth.
   static async processGoogleIdentity(params: {
     googleSub: string;
     email: string;
@@ -178,7 +161,6 @@ export class OAuthService {
 
     const email = rawEmail.toLowerCase().trim();
 
-    // Check if Google account already linked
     const existingGoogleAccount = await prisma.account.findUnique({
       where: {
         provider_providerAccountId: {
@@ -203,7 +185,6 @@ export class OAuthService {
         await prisma.user.update({ where: { id: user.id }, data: { avatarUrl } }).catch(() => { });
       }
 
-      // Record login audit log
       await prisma.auditLog.create({
         data: {
           userId: user.id,
@@ -232,7 +213,6 @@ export class OAuthService {
       };
     }
 
-    // Check if a user with this email already exists
     const existingUser = await UserRepository.findByEmail(email);
 
     if (existingUser) {
@@ -244,7 +224,7 @@ export class OAuthService {
         throw new Error('An account with this email already exists. Please log in to link your Google account.');
       }
 
-      // Generate secure single-use signed account linking token
+      // Issue a single-use token so the user confirms account linking manually.
       const secretKey = getAuthSecretKey();
       const jti = crypto.randomUUID();
       const linkingToken = await new SignJWT({
@@ -271,7 +251,6 @@ export class OAuthService {
       };
     }
 
-    // New User Registration Flow
     const rawRole = (requestedRole || 'LEARNER').toUpperCase();
     if (rawRole === 'ADMIN') {
       throw new Error('Unauthorized role assignment: ADMIN accounts cannot be created via public OAuth signup.');
