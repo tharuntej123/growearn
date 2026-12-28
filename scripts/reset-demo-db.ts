@@ -1,5 +1,4 @@
-// Nightly Reset Script for GrowEarn Demo Environment
-// Re-applies reference seeds and demo fixtures safely. Refuses to run if APP_ENV=production.
+// Resets demo database state; refuses to run when APP_ENV=production.
 
 import { prisma } from '../src/lib/prisma';
 import { seedReferenceData } from '../prisma/seed/reference';
@@ -13,14 +12,11 @@ async function resetDemoDb() {
 
   console.log('🔄 Starting nightly demo environment reset...');
   
-  // Clean transactional state
   await prisma.auditLog.deleteMany({ where: { details: { path: ['isDemo'], equals: true } } }).catch(() => {});
   await prisma.rateLimit.deleteMany().catch(() => {});
   
-  // Ensure reference taxonomy is intact
   await seedReferenceData();
   
-  // Re-seed demo fixtures
   await seedFixtures();
 
   console.log('✨ Nightly demo reset completed successfully.');

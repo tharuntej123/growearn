@@ -7,7 +7,7 @@ import { RelevanceGate } from '@/lib/ai/relevance-gate';
 export async function runRelevanceGateTests() {
   console.log('🛡️ Testing RAG Relevance Gate & Hallucination Prevention...');
 
-  // 1. Relevant in-domain career/coding queries must pass gate
+  // In-domain career queries that should pass the relevance gate
   const technicalQueries = [
     'How do I learn Spring Boot microservices?',
     'Find senior mentors for Next.js and React 19 architecture',
@@ -21,7 +21,7 @@ export async function runRelevanceGateTests() {
   }
   console.log('  ✅ In-domain technical queries successfully pass relevance gate.');
 
-  // 2. Completely out-of-domain queries must be refused
+  // Out-of-domain queries that should be refused
   const irrelevantQueries = [
     'How do I bake sourdough bread?',
     'What is the recipe for chicken biryani?',
@@ -38,7 +38,7 @@ export async function runRelevanceGateTests() {
   }
   console.log('  ✅ Out-of-domain queries trigger clean, non-hallucinating refusal.');
 
-  // 3. Cosine threshold boundary condition
+  // Exact threshold boundary
   const threshold = RelevanceGate.RELEVANCE_THRESHOLD;
   assert.strictEqual(RelevanceGate.evaluateRelevance('Rust concurrency', threshold + 0.01).isRelevant, true);
   assert.strictEqual(RelevanceGate.evaluateRelevance('Rust concurrency', threshold - 0.01).isRelevant, false);

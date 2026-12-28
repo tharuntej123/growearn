@@ -152,7 +152,6 @@ export class JobController {
           },
         });
 
-        // Compute match score if user is a professional or learner
         const userWithProfile = await prisma.user.findUnique({
           where: { id: authUser.id },
           include: {

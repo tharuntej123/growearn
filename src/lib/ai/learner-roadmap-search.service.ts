@@ -1,6 +1,5 @@
 import { logger } from '@/lib/logger';
-// Dedicated, isolated Tavily search service EXCLUSIVELY for Learner AI roadmap generation.
-// STAGE RESTRICTION: Never imported, called, or exposed to any other RAG, job, mentor, or app feature.
+// Tavily search helper reserved for learner career roadmaps only.
 
 export interface TavilySearchResult {
   title: string;
@@ -24,17 +23,15 @@ interface CacheEntry {
 
 export class LearnerRoadmapSearchService {
   private static readonly TAVILY_ENDPOINT = 'https://api.tavily.com/search';
-  private static readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 Hour in-memory TTL
-  private static readonly REQUEST_TIMEOUT_MS = 7000; // 7 seconds timeout
+  private static readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+  private static readonly REQUEST_TIMEOUT_MS = 7000; // 7s timeout
   private static cache = new Map<string, CacheEntry>();
 
-  // Check if Tavily API is configured with a non-empty key.
   public static isConfigured(): boolean {
     const key = (process.env.TAVILY_API_KEY || '').trim();
     return key.length > 0 && !key.includes('your_tavily');
   }
 
-  // Sanitize user inputs to prevent prompt injection or malformed search queries.
   private static sanitizeQueryInput(text: string): string {
     return text
       .replace(/[\r\n\t]+/g, ' ')
@@ -44,7 +41,6 @@ export class LearnerRoadmapSearchService {
       .slice(0, 150);
   }
 
-  // Build clean, high-precision query for curriculum learning materials.
   public static buildSearchQuery(options: LearnerSearchOptions): string {
     const cleanSkill = this.sanitizeQueryInput(options.skill || 'Programming');
     const cleanRole = options.targetRole ? this.sanitizeQueryInput(options.targetRole) : '';
@@ -76,7 +72,6 @@ export class LearnerRoadmapSearchService {
     const query = this.buildSearchQuery(options);
     const cacheKey = `${query.toLowerCase()}__${options.maxResults || 5}`;
 
-    // 1. Check in-memory cache to save API credits
     const cached = this.cache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL_MS) {
       return cached.results;
@@ -118,7 +113,6 @@ export class LearnerRoadmapSearchService {
         return [];
       }
 
-      // 2. Validate, normalize, and deduplicate results
       const seenUrls = new Set<string>();
       const normalizedResults: TavilySearchResult[] = [];
 

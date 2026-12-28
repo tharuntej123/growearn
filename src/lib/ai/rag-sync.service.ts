@@ -1,12 +1,10 @@
 import { logger } from '@/lib/logger';
-// Real-time Multi-RAG Synchronization Service for GrowEarn.
-// Automatically ingests new/updated Mentors, Jobs, Courses, and Candidates into pgvector (BGE-M3 1024 dims).
+// Syncs updated jobs, courses, mentors, and candidates into pgvector (BGE-M3 1024 dims).
 
 import prisma from '@/lib/prisma';
 import { DocumentIngestionService, IngestResult } from './ingest';
 
 export class RAGSyncService {
-  // Synchronize a single Job into PostgreSQL pgvector (source_type = 'job').
   static async syncJob(jobId: string): Promise<IngestResult | null> {
     try {
       const job = await prisma.job.findUnique({

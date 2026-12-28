@@ -14,10 +14,9 @@ import {
 } from '@/lib/auth';
 import { enforceRateLimit } from '@/lib/rate-limiter';
 
-// Helper to validate redirects and prevent Open Redirect attacks
+// Reject protocol-relative or backslash paths to prevent open redirects.
 function sanitizeRedirect(urlStr?: string | null): string | null {
   if (!urlStr) return null;
-  // Only allow relative paths starting with a single '/'
   if (urlStr.startsWith('/') && !urlStr.startsWith('//') && !urlStr.includes('\\')) {
     return urlStr;
   }
@@ -25,10 +24,6 @@ function sanitizeRedirect(urlStr?: string | null): string | null {
 }
 
 export class AuthController {
-  /**
-   * Initiates Google OAuth: generates PKCE, signs state, sets temporary state cookie,
-   * and redirects user to Google's consent screen (or returns authUrl).
-   */
   static async googleInit(req: NextRequest) {
     try {
       const { searchParams } = new URL(req.url);
@@ -43,7 +38,6 @@ export class AuthController {
         redirectUrl,
       });
 
-      // If client requests JSON
       if (req.headers.get('accept')?.includes('application/json')) {
         const response = apiSuccess({ authUrl });
         response.cookies.set(OAUTH_STATE_COOKIE_NAME, stateToken, {
@@ -56,7 +50,6 @@ export class AuthController {
         return response;
       }
 
-      // Default: Direct 302 redirect to Google OAuth
       const response = NextResponse.redirect(authUrl);
       response.cookies.set(OAUTH_STATE_COOKIE_NAME, stateToken, {
         httpOnly: true,
@@ -76,10 +69,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Google OAuth Callback: receives auth code, verifies state,
-   * performs token exchange & ID verification, creates session, and redirects to dashboard.
-   */
   static async googleCallback(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
@@ -152,9 +141,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Confirms linking Google account to an existing profile
-   */
   static async confirmLink(req: NextRequest) {
     try {
       const body = await req.json().catch(() => ({}));
@@ -187,9 +173,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Current user profile from validated session
-   */
   static async me(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (!userPayload) {
@@ -204,9 +187,6 @@ export class AuthController {
     return apiSuccess({ user });
   }
 
-  /**
-   * Role selection for authenticated users
-   */
   static async roleSelect(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (!userPayload) {
@@ -237,9 +217,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Logs out user, revoking server session and clearing cookies
-   */
   static async logout(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (userPayload?.sessionToken) {
@@ -258,9 +235,6 @@ export class AuthController {
     return response;
   }
 
-  /**
-   * Email and password registration
-   */
   static async register(req: NextRequest) {
     const rateLimitResponse = await enforceRateLimit(req, 'auth_register', 5, 60);
     if (rateLimitResponse) return rateLimitResponse;
@@ -285,9 +259,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Email and password login
-   */
   static async login(req: NextRequest) {
     const rateLimitResponse = await enforceRateLimit(req, 'auth_login', 5, 60);
     if (rateLimitResponse) return rateLimitResponse;
@@ -312,9 +283,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Backward-compatibility alias
-   */
   static async retiredPasswordEndpoint() {
     return NextResponse.json(
       {

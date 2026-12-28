@@ -1,4 +1,4 @@
-// Production Database Seed Script for GrowEarn Platform.
+// Demo database fixtures for GrowEarn.
 
 import { PrismaClient } from '@prisma/client';
 import { generateEmbedding, isEmbeddingConfigured } from '../../../src/lib/ai/embeddings';

@@ -2,8 +2,6 @@ import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { PaymentService } from '@/services/payment/payment.service';
 
-// Official Cashfree Payments Webhook Endpoint (v2023-08-01)
-// Cryptographic HMAC-SHA256 signature verification & idempotent event processing
 export async function POST(req: NextRequest) {
   const headersObj: Record<string, string | string[] | undefined> = {};
   req.headers.forEach((val, key) => {
@@ -27,7 +25,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Fail-closed checks for Cashfree client secret configuration
   if (!process.env.CASHFREE_CLIENT_SECRET || process.env.CASHFREE_CLIENT_SECRET.trim().length === 0) {
     return NextResponse.json(
       {

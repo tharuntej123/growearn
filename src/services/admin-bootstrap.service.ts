@@ -2,12 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 
 export class AdminBootstrapService {
-  /**
-   * One-time, audited administrative bootstrap.
-   * If ADMIN_BOOTSTRAP_EMAIL is configured and exactly 0 ADMIN users exist in the database,
-   * promote the user with matching email to ADMIN and record an immutable audit log entry.
-   * If an ADMIN already exists, this function does nothing and logs a notice.
-   */
+  // Promotes ADMIN_BOOTSTRAP_EMAIL to ADMIN on startup when no admin exists yet.
   public static async bootstrapAdminIfNeeded(): Promise<{ bootstrapped: boolean; reason?: string }> {
     const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
     if (!bootstrapEmail) {

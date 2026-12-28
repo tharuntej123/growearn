@@ -96,7 +96,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Auto-sync candidate profile into pgvector
     RAGSyncService.triggerSyncCandidate(authUser.id);
     if (authUser.role === 'MENTOR') {
       RAGSyncService.triggerSyncMentor(authUser.id);

@@ -79,7 +79,7 @@ export async function PUT(req: NextRequest) {
       },
     });
 
-    // If user is a MENTOR or provided mentor-specific fields, keep mentor profile in sync
+    // Keep mentor profile synced when a mentor saves profile or rate changes.
     if (authUser.role === 'MENTOR' || profileData.hourlyRate !== undefined) {
       await MentorRepository.upsertMentorProfile(authUser.id, {
         hourlyRate: profileData.hourlyRate,
@@ -90,7 +90,6 @@ export async function PUT(req: NextRequest) {
       });
     }
 
-    // Auto-sync candidate vector chunk into pgvector
     RAGSyncService.triggerSyncCandidate(authUser.id);
 
     const userContext = await getUserAIContext(authUser.id);

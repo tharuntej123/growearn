@@ -23,7 +23,6 @@ export async function runLangChainRAGTests() {
 
   const originalFetch = global.fetch;
 
-  // 1. BgeM3Embeddings.embedQuery against mocked Ollama
   {
     const mock1024Vector = Array.from({ length: 1024 }, (_, i) => Math.sin(i) * 0.05);
 
@@ -59,7 +58,6 @@ export async function runLangChainRAGTests() {
     }
   }
 
-  // 2. BgeM3Embeddings rejects non-1024 dimension vectors fail-closed
   {
     const mock512Vector = Array.from({ length: 512 }, () => 0.1);
 
@@ -95,7 +93,6 @@ export async function runLangChainRAGTests() {
     }
   }
 
-  // 3. RunnableSequence RAG Chain with Mocked Groq & Tracing
   {
     const mock1024Vector = Array.from({ length: 1024 }, (_, i) => Math.sin(i) * 0.05);
     const mockGroqResponse = {
@@ -147,7 +144,6 @@ export async function runLangChainRAGTests() {
     }
   }
 
-  // 4. completeStructured with Zod schema validation
   {
     process.env.GROQ_API_KEY = 'gsk_mock_test_key_for_verification';
     const TestSchema = z.object({

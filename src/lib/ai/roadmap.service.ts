@@ -280,7 +280,6 @@ export class CareerRoadmapService {
     const exp = params.experienceLevel || 'Beginner';
     const primarySkill = cleanSkills[0] || target;
 
-    // 1. Fetch live web learning materials via isolated Tavily search service
     let searchResults: TavilySearchResult[] = [];
     try {
       searchResults = await LearnerRoadmapSearchService.searchLearningResources({
@@ -297,7 +296,6 @@ export class CareerRoadmapService {
       );
     }
 
-    // 2. If Tavily returned live results and LLM is available, ground roadmap using Groq / LLM
     if (searchResults.length > 0 && LLMClient.isAvailable()) {
       try {
         const sourcesText = searchResults
@@ -377,7 +375,7 @@ Return ONLY a valid JSON object matching this schema:
       }
     }
 
-    // 3. Fallback: Generate curated template roadmap and enrich with verified Tavily sources if available
+    // Fall back to curated roadmap enriched with any Tavily sources we fetched.
     const baseRoadmap = this.generate(cleanSkills, target, exp, params.careerGoal);
 
     if (searchResults.length > 0) {

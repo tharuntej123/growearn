@@ -1,5 +1,3 @@
-// Real RAG and multi-signal ranking service for skills, roadmaps, courses, and mentors.
-
 import { prisma } from '@/lib/prisma';
 import { RoadmapRepository } from '@/repositories/roadmap.repository';
 import { generateEmbedding, isEmbeddingConfigured } from './embeddings';
@@ -88,7 +86,6 @@ export interface RAGSkillSearchResult {
 }
 
 export class SkillRAGService {
-  // Search for top courses matching a skill with pagination and duplicate exclusion.
   static async searchCourses(params: {
     skill: string;
     level?: string;
@@ -104,7 +101,6 @@ export class SkillRAGService {
     const vectorSimilarities: Record<string, number> = {};
     let vectorUsed = false;
 
-    // Concurrently fetch courses and vector search if embeddings enabled
     const [allCourses] = await Promise.all([
       prisma.course.findMany({
         where: { isPublished: true },
@@ -139,7 +135,7 @@ export class SkillRAGService {
             });
             vectorUsed = true;
           } catch {
-            // Fall back gracefully to keyword/skill scoring
+            // Fall back to keyword and skill scoring when vector search fails.
           }
         }
       })(),
@@ -162,29 +158,24 @@ export class SkillRAGService {
         const isTitleMatch = titleLower.includes(q) || qWords.some((w) => titleLower.includes(w));
         const isDescMatch = descLower.includes(q);
 
-        // Skill overlap score [0 - 100]
         let skillOverlapScore = 30;
         if (isTitleMatch && overlapCount > 0) skillOverlapScore = 95;
         else if (isTitleMatch) skillOverlapScore = 85;
         else if (overlapCount > 0) skillOverlapScore = Math.min(80, 50 + overlapCount * 15);
         else if (isDescMatch) skillOverlapScore = 60;
 
-        // Level match score [0 - 100]
         let levelScore = 70;
         if (params.level) {
           levelScore = (c.level || '').toUpperCase() === params.level.toUpperCase() ? 100 : 60;
         }
 
-        // Quality rating score [0 - 100]
         const ratingScore = Math.min(100, Math.round((c.rating / 5) * 100));
 
-        // Vector score [0 - 100]
         const vectorScore = vectorSimilarities[c.id]
           ? Math.round(vectorSimilarities[c.id] * 100)
           : skillOverlapScore;
 
-        // Multi-signal weighted ranking:
-        // Vector/Semantic: 35%, Skill Overlap: 35%, Quality: 15%, Level: 15%
+        // Weighted score: 35% vector similarity, 35% skill overlap, 15% rating, 15% level match.
         const totalScore = Math.round(
           vectorScore * 0.35 + skillOverlapScore * 0.35 + ratingScore * 0.15 + levelScore * 0.15
         );
@@ -273,7 +264,7 @@ export class SkillRAGService {
             });
             vectorUsed = true;
           } catch {
-            // Fall back gracefully to keyword/skill scoring
+            // Fall back to keyword and skill scoring when vector search fails.
           }
         }
       })(),

@@ -194,7 +194,6 @@ export class MentorRepository {
       },
     });
 
-    // Auto-ingest into PostgreSQL pgvector using BGE-M3 (1024 dims)
     RAGSyncService.triggerSyncMentor(mentorProfile.id);
 
     return mentorProfile;

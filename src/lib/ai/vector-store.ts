@@ -33,10 +33,7 @@ interface RawSimilarityRow {
   similarity: number;
 }
 
-/**
- * Format a JavaScript number array into a pgvector string literal format: "[0.123,0.456,...]"
- * Validates dimension strictly against EMBEDDING_DIMENSION (1024).
- */
+// Formats a 1024-dim number array as a pgvector string literal like "[0.123,0.456,...]".
 export function formatVectorForPg(vector: number[]): string {
   if (!Array.isArray(vector) || vector.length !== EMBEDDING_DIMENSION) {
     throw new Error(
@@ -52,9 +49,6 @@ export function formatVectorForPg(vector: number[]): string {
 }
 
 export class PgVectorStore {
-  /**
-   * Insert a single document chunk into PostgreSQL using parameterized Prisma.sql.
-   */
   static async insertChunk(input: IngestChunkInput): Promise<string> {
     const embedding = input.embedding || (await generateEmbedding(input.content));
     const vectorStr = formatVectorForPg(embedding);
@@ -79,9 +73,7 @@ export class PgVectorStore {
     return rows[0]?.id;
   }
 
-  /**
-   * Batch insert multiple document chunks in multi-row batches (100 rows per transaction).
-   */
+  // Inserts chunks in 100-row transactions.
   static async insertChunks(inputs: IngestChunkInput[]): Promise<number> {
     if (!inputs || inputs.length === 0) return 0;
 
@@ -139,10 +131,7 @@ export class PgVectorStore {
     return totalInserted;
   }
 
-  /**
-   * Cosine Similarity vector search on document_chunks using pgvector <=> operator.
-   * Runs inside a transaction with SET LOCAL hnsw.ef_search for high-recall ANN search.
-   */
+  // Runs in a transaction so SET LOCAL hnsw.ef_search stays scoped to this query.
   static async similaritySearch(
     queryEmbedding: number[],
     topK: number = 5,
@@ -221,9 +210,6 @@ export class PgVectorStore {
     }));
   }
 
-  /**
-   * PostgreSQL Full-Text Search using tsvector + GIN index.
-   */
   static async keywordSearch(
     query: string,
     topK: number = 5,
@@ -306,10 +292,7 @@ export class PgVectorStore {
     }
   }
 
-  /**
-   * Hybrid Search: Combines pgvector Cosine Search with Full-Text Keyword Search
-   * using Reciprocal Rank Fusion (RRF: score = 1 / (60 + rank_v) + 1 / (60 + rank_k)).
-   */
+  // Merges vector cosine and full-text results with Reciprocal Rank Fusion (k = 60).
   static async hybridSearch(
     queryText: string,
     queryEmbedding: number[],
@@ -372,9 +355,6 @@ export class PgVectorStore {
       }));
   }
 
-  /**
-   * Delete chunks for a specific source name using parameterized Prisma.sql.
-   */
   static async deleteChunksBySource(source: string): Promise<number> {
     const count = await prisma.$executeRaw(
       Prisma.sql`DELETE FROM document_chunks WHERE source = ${source}`
@@ -382,9 +362,6 @@ export class PgVectorStore {
     return count;
   }
 
-  /**
-   * Count total indexed chunks in the vector database using parameterized Prisma.sql.
-   */
   static async countChunks(): Promise<number> {
     const result = await prisma.$queryRaw<Array<{ count: bigint | number }>>(
       Prisma.sql`SELECT COUNT(*)::int as count FROM document_chunks`
@@ -393,9 +370,6 @@ export class PgVectorStore {
   }
 }
 
-/**
- * Pure mathematical Reciprocal Rank Fusion helper for ranking aggregation.
- */
 export function reciprocalRankFusion<T extends { id: string }>(
   vectorResults: T[],
   keywordResults: T[],

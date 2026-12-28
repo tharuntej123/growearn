@@ -18,7 +18,6 @@ export async function POST(req: NextRequest) {
     return apiError('Unauthorized', 'UNAUTHORIZED', 401);
   }
 
-  // Rate limit: 10 requests / minute per user
   const rateLimitResponse = await enforceRateLimit(req, 'ai:proposal', 10, 60, userPayload.userId);
   if (rateLimitResponse) return rateLimitResponse;
 

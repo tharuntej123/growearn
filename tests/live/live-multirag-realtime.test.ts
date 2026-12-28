@@ -1,6 +1,4 @@
-// Automated End-to-End Multi-RAG Real-Time Ingestion and Retrieval Verification Test.
-// Verifies that new Mentors, Jobs, Courses, and Candidates are automatically embedded via BGE-M3 (1024 dims)
-// and immediately discoverable across the platform.
+// Multi-RAG ingestion and retrieval test using BGE-M3 (1024 dims).
 
 import { prisma } from '@/lib/prisma';
 import { JobRepository } from '@/repositories/job.repository';
@@ -22,9 +20,6 @@ async function runLiveMultiRAGTest() {
 
   const timestamp = Date.now();
 
-  // --------------------------------------------------------------------------
-  // 1. TEST REAL-TIME JOB INGESTION & RECOMMENDATION
-  // --------------------------------------------------------------------------
   console.log('--- 1. TESTING REAL-TIME JOB INGESTION & FREELANCER DISCOVERY ---');
   let employer = await prisma.user.findFirst({ where: { role: 'COMPANY' } });
   if (!employer) {
@@ -72,9 +67,6 @@ async function runLiveMultiRAGTest() {
     throw new Error(`Real-time Job Ingestion failed: Chunk for job_${testJob.id} not found in document_chunks.`);
   }
 
-  // --------------------------------------------------------------------------
-  // 2. TEST REAL-TIME MENTOR INGESTION & LEARNER DISCOVERY
-  // --------------------------------------------------------------------------
   console.log('\n--- 2. TESTING REAL-TIME MENTOR INGESTION & LEARNER RAG DISCOVERY ---');
   const mentorEmail = `mentor-rust-${timestamp}@test-multirag.internal`;
   const mentorUser = await UserRepository.create({
@@ -112,9 +104,6 @@ async function runLiveMultiRAGTest() {
     throw new Error(`Real-time Mentor Ingestion failed: Mentor ${mentorProfile.id} not discoverable via SkillRAGService.`);
   }
 
-  // --------------------------------------------------------------------------
-  // 3. TEST REAL-TIME COURSE INGESTION & LEARNER DISCOVERY
-  // --------------------------------------------------------------------------
   console.log('\n--- 3. TESTING REAL-TIME COURSE INGESTION & LEARNER DISCOVERY ---');
   const uniqueCourseTitle = `Mastering Asynchronous Rust & Tokio Systems ${timestamp}`;
   const testCourse = await prisma.course.create({
@@ -152,9 +141,6 @@ async function runLiveMultiRAGTest() {
     throw new Error(`Real-time Course Ingestion failed: Course ${testCourse.id} not discoverable via SkillRAGService.`);
   }
 
-  // --------------------------------------------------------------------------
-  // 4. TEST REAL-TIME CANDIDATE / FREELANCER INGESTION
-  // --------------------------------------------------------------------------
   console.log('\n--- 4. TESTING REAL-TIME CANDIDATE INGESTION & COMPANY RAG MATCHING ---');
   const candidateEmail = `candidate-rust-${timestamp}@test-multirag.internal`;
   const candidateUser = await UserRepository.create({
@@ -197,9 +183,6 @@ async function runLiveMultiRAGTest() {
     throw new Error(`Real-time Candidate Ingestion failed: Chunk for candidate_${candidateUser.id} not found.`);
   }
 
-  // --------------------------------------------------------------------------
-  // 5. TEST DELETION & CLEANUP OF VECTOR CHUNKS
-  // --------------------------------------------------------------------------
   console.log('\n--- 5. TESTING VECTOR CHUNK CLEANUP ON ENTITY DELETION ---');
   await JobRepository.deleteJob(testJob.id);
   await MentorRepository.deleteMentorProfile(mentorProfile.id);

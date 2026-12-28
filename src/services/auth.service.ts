@@ -29,9 +29,6 @@ export interface GoogleAuthCallbackResult {
 }
 
 export class AuthService {
-  /**
-   * Initializes the Google OAuth flow with PKCE and server-signed state parameter.
-   */
   static async initiateGoogleAuth(options: {
     role?: string;
     action?: 'signup' | 'login';
@@ -40,9 +37,6 @@ export class AuthService {
     return OAuthService.initiateGoogleAuth(options);
   }
 
-  /**
-   * Handles Google OAuth callback.
-   */
   static async handleGoogleCallback(params: {
     code: string;
     returnedState: string;
@@ -53,9 +47,6 @@ export class AuthService {
     return OAuthService.handleGoogleCallback(params);
   }
 
-  /**
-   * Internal identity mapping engine for Google accounts.
-   */
   static async processGoogleIdentity(params: {
     googleSub: string;
     email: string;
@@ -70,9 +61,6 @@ export class AuthService {
     return OAuthService.processGoogleIdentity(params);
   }
 
-  /**
-   * Confirms linking a Google identity to an existing account after user verification.
-   */
   static async confirmAccountLink(params: {
     linkingToken: string;
     ipAddress?: string;
@@ -81,9 +69,6 @@ export class AuthService {
     return OAuthService.confirmAccountLink(params);
   }
 
-  /**
- * Updates user role for active authenticated user.
- */
   static async selectRole(userId: string, role: string, ipAddress?: string, userAgent?: string) {
     const rawRole = role.toUpperCase();
     if (rawRole === 'ADMIN') {

@@ -1,6 +1,4 @@
-// Relevance Gate for GrowEarn Semantic RAG
-// Rejects out-of-domain queries when cosine similarity falls below threshold,
-// preventing LLM hallucination and wasted token spend.
+// Rejects off-topic queries below the similarity threshold to avoid hallucination and wasted tokens.
 
 export interface RelevanceEvaluation {
   isRelevant: boolean;
@@ -18,14 +16,10 @@ export class RelevanceGate {
     'architect', 'system', 'api', 'code', 'programming', 'skills', 'career'
   ]);
 
-  /**
-   * Evaluates query relevance based on cosine similarity and domain taxonomy.
-   */
   public static evaluateRelevance(query: string, maxSimilarity: number): RelevanceEvaluation {
     const qLower = query.toLowerCase();
     const hasDomainKeyword = Array.from(this.CAREER_KEYWORDS).some((kw) => qLower.includes(kw));
 
-    // If similarity meets threshold, pass
     if (maxSimilarity >= this.RELEVANCE_THRESHOLD) {
       return {
         isRelevant: true,
@@ -34,7 +28,7 @@ export class RelevanceGate {
       };
     }
 
-    // If below threshold but clearly matches domain keywords, permit marginal query
+    // Allow marginal matches (0.35+) when the query includes domain keywords.
     if (hasDomainKeyword && maxSimilarity >= 0.35) {
       return {
         isRelevant: true,

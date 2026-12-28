@@ -1,4 +1,4 @@
-// Real Live Semantic RAG & pgvector HNSW Verification Proof with Local BGE-M3 (1024-dim).
+// Live semantic RAG and pgvector HNSW check with local BGE-M3 (1024-dim).
 
 import { prisma } from '@/lib/prisma';
 import { PgVectorStore } from '@/lib/ai/vector-store';
@@ -17,7 +17,6 @@ async function testLiveSemanticRag() {
   console.log(`Index: HNSW`);
   console.log(`Distance: cosine`);
 
-  // 1. Health check
   const health = await provider.checkHealth();
   if (!health.healthy) {
     console.error(`\n❌ BLOCKED: Local BGE-M3 service is unreachable: ${health.error}`);
@@ -28,7 +27,6 @@ async function testLiveSemanticRag() {
   const query = 'I want to become a Java backend developer';
   console.log(`\n1. Target Query: "${query}"`);
 
-  // 2. Real Model Inference: Generate 1024-dim embedding via BGE-M3
   console.log('2. Generating real 1024-dimensional vector embedding via Local BGE-M3 model inference...');
   const startTime = Date.now();
   const queryEmbedding = await generateEmbedding(query);
@@ -41,7 +39,6 @@ async function testLiveSemanticRag() {
   console.log(`   ✓ Inference Latency: ${embeddingLatency}ms`);
   console.log(`   ✓ Sample Vector Slice: [${queryEmbedding.slice(0, 4).map((n) => n.toFixed(5)).join(', ')}...]`);
 
-  // 3. Query PostgreSQL pgvector with HNSW cosine distance
   console.log('\n3. Executing pgvector Cosine Distance Query on document_chunks table:');
   const countChunks = await PgVectorStore.countChunks();
   console.log(`   Total Indexed Chunks in PostgreSQL: ${countChunks}`);
@@ -56,7 +53,6 @@ async function testLiveSemanticRag() {
     console.log(`       Metadata: ${JSON.stringify(r.metadata)}`);
   });
 
-  // 4. Verify HNSW Vector Index in PostgreSQL pg_indexes
   console.log('\n4. Verifying PostgreSQL HNSW Index:');
   const indexCheck = await prisma.$queryRawUnsafe<Array<{ indexname: string; indexdef: string }>>(`
     SELECT indexname, indexdef 
@@ -76,7 +72,6 @@ async function testLiveSemanticRag() {
     console.log('   ✓ HNSW Index created and verified active.');
   }
 
-  // 5. Test Full End-to-End Skill RAG Pipeline
   console.log('\n5. Testing End-to-End Skill RAG Multi-Signal Pipeline:');
   const ragStartTime = Date.now();
   const ragResult = await SkillRAGService.querySkillRAG('Java', 'Beginner');

@@ -1,5 +1,3 @@
-// Factory for resolving the official Cashfree PaymentProvider.
-
 import { IPaymentProvider, PaymentProviderName } from './provider.interface';
 import { CashfreePaymentProvider } from './cashfree.provider';
 

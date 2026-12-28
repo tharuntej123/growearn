@@ -1,5 +1,3 @@
-// Production Cashfree Marketplace Payment Orchestration Service.
-
 import { prisma } from '@/lib/prisma';
 import { PaymentProviderName } from './provider.interface';
 import { PaymentProviderFactory } from './payment-provider.factory';
@@ -98,7 +96,6 @@ export interface PaymentHealthResult {
 }
 
 export class PaymentService {
-  // Get configured platform commission rate (defaults to 10%).
   public static getPlatformCommissionPercent(): number {
     const raw = process.env.PLATFORM_COMMISSION_PERCENT;
     if (raw && !isNaN(Number(raw))) {
@@ -107,8 +104,6 @@ export class PaymentService {
     return 10;
   }
 
-    // Create an order for a paid course purchase.
-  // Authoritative price is queried strictly from PostgreSQL.
   public static async createCoursePaymentOrder(
     userId: string,
     courseId: string,
@@ -117,8 +112,6 @@ export class PaymentService {
     return PaymentOrderService.createCoursePaymentOrder(userId, courseId, idempotencyKey);
   }
 
-  // Create an order for a paid 1-on-1 mentorship session.
-  // Hourly rate is queried strictly from MentorProfile in PostgreSQL.
   public static async createMentorshipPaymentOrder(
     userId: string,
     mentorProfileId: string,
@@ -133,7 +126,6 @@ export class PaymentService {
     return PaymentOrderService.createMentorshipPaymentOrder(userId, mentorProfileId, params);
   }
 
-  // Cryptographically verify payment status with Cashfree server API and deliver CoursePurchase / Mentorship entitlements.
   public static async verifyPayment(
     userId: string,
     input: VerifyPaymentInput
@@ -141,7 +133,6 @@ export class PaymentService {
     return PaymentVerificationService.verifyAndProcessPayment(userId, input);
   }
 
-  // Cryptographically verify payment status with Cashfree server API and execute transaction.
   public static async verifyAndProcessPayment(
     userId: string,
     input: VerifyPaymentInput
@@ -155,7 +146,6 @@ export class PaymentService {
     return PaymentVerificationService.verifyAndProcessPayment(userId, input);
   }
 
-  // Real Cashfree Webhook Verification & Idempotent Event Processing with idempotencyKey and ALREADY_PROCESSED guard.
   public static async processWebhook(
     rawBody: string,
     headers: Record<string, string | string[] | undefined>
@@ -163,7 +153,6 @@ export class PaymentService {
     return PaymentWebhookService.processWebhook(rawBody, headers);
   }
 
-  // Aggregate authentic mentor revenue and payments from PostgreSQL records.
   public static async getMentorEarnings(mentorUserId: string): Promise<MentorEarningsSummary> {
     const mentorProfile = await prisma.mentorProfile.findUnique({
       where: { userId: mentorUserId },
@@ -256,7 +245,6 @@ export class PaymentService {
     };
   }
 
-  // Secure payment record lookup with strict IDOR verification.
   public static async getPaymentById(
     paymentId: string,
     requestingUserId: string,
@@ -291,7 +279,6 @@ export class PaymentService {
     return payment;
   }
 
-  // Production-safe Refund Processing delegated to PaymentRefundService.
   public static async processRefund(params: {
     paymentId: string;
     amount?: number;
@@ -302,7 +289,6 @@ export class PaymentService {
     return PaymentRefundService.processRefund(params);
   }
 
-  // Admin-safe Payment Reconciliation delegated to PaymentReconciliationService.
   public static async reconcilePayment(
     orderIdOrPaymentId: string,
     requestingUserId: string,
@@ -311,7 +297,6 @@ export class PaymentService {
     return PaymentReconciliationService.reconcilePayment(orderIdOrPaymentId, requestingUserId, requestingUserRole);
   }
 
-  // Admin-safe Batch Reconciliation for recent payments delegated to PaymentReconciliationService.
   public static async reconcileAllRecentPayments(
     limit: number = 20,
     requestingUserId: string,
@@ -320,8 +305,6 @@ export class PaymentService {
     return PaymentReconciliationService.reconcileAllRecentPayments(limit, requestingUserId, requestingUserRole);
   }
 
-  // Payment System Configuration & Health Check.
-  // Reports Cashfree environment, API, and webhook readiness WITHOUT exposing secrets.
   public static getPaymentHealth(): PaymentHealthResult {
     const cf = PaymentProviderFactory.getCashfreeProvider();
     const environment = cf.getEnvironment();

@@ -77,7 +77,6 @@ export async function apiClient<T = unknown>(
 
     clearTimeout(timeoutId);
 
-    // 401 Unauthorized handling
     if (res.status === 401) {
       if (typeof window !== 'undefined' && !skipAuthRedirect) {
         const currentPath = encodeURIComponent(window.location.pathname);

@@ -51,7 +51,6 @@ export async function runAIRateLimitTests() {
     });
   }
 
-  // 1. Hammer /api/ai/courses
   {
     const u1 = 'rate-test-courses-' + Math.random().toString(36).slice(2);
     let sawRateLimit = false;
@@ -65,7 +64,6 @@ export async function runAIRateLimitTests() {
     assert(sawRateLimit, 'GET /api/ai/courses returns 429/503 when rate limit exceeded or fail-closed');
   }
 
-  // 2. Hammer /api/ai/mentors
   {
     const u2 = 'rate-test-mentors-' + Math.random().toString(36).slice(2);
     let sawRateLimit = false;
@@ -79,7 +77,6 @@ export async function runAIRateLimitTests() {
     assert(sawRateLimit, 'GET /api/ai/mentors returns 429/503 when rate limit exceeded or fail-closed');
   }
 
-  // 3. Hammer /api/ai/message
   {
     const u3 = 'rate-test-message-' + Math.random().toString(36).slice(2);
     let sawRateLimit = false;
@@ -93,7 +90,6 @@ export async function runAIRateLimitTests() {
     assert(sawRateLimit, 'POST /api/ai/message returns 429/503 when rate limit exceeded or fail-closed');
   }
 
-  // 4. Hammer /api/ai/skill-analysis
   {
     const u4 = 'rate-test-skills-' + Math.random().toString(36).slice(2);
     let sawRateLimit = false;
@@ -109,7 +105,6 @@ export async function runAIRateLimitTests() {
     assert(sawRateLimit, 'POST /api/ai/skill-analysis returns 429/503 when rate limit exceeded or fail-closed');
   }
 
-  // 5. Hammer /api/ai/roadmap/agentic
   {
     const u5 = userId;
     let sawRateLimit = false;
