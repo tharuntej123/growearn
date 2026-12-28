@@ -12,7 +12,6 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log root crash for observability
     logger.error('[GlobalError] Root layout failure:', error);
   }, [error]);
 
