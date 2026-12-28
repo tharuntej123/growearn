@@ -69,10 +69,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Google OAuth Callback: receives auth code, verifies state,
-   * performs token exchange & ID verification, creates session, and redirects to dashboard.
-   */
   static async googleCallback(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
@@ -145,9 +141,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Confirms linking Google account to an existing profile
-   */
   static async confirmLink(req: NextRequest) {
     try {
       const body = await req.json().catch(() => ({}));
@@ -180,9 +173,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Current user profile from validated session
-   */
   static async me(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (!userPayload) {
@@ -197,9 +187,6 @@ export class AuthController {
     return apiSuccess({ user });
   }
 
-  /**
-   * Role selection for authenticated users
-   */
   static async roleSelect(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (!userPayload) {
@@ -230,9 +217,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Logs out user, revoking server session and clearing cookies
-   */
   static async logout(req: NextRequest) {
     const userPayload = await getCurrentUserFromRequest(req);
     if (userPayload?.sessionToken) {
@@ -251,9 +235,6 @@ export class AuthController {
     return response;
   }
 
-  /**
-   * Email and password registration
-   */
   static async register(req: NextRequest) {
     const rateLimitResponse = await enforceRateLimit(req, 'auth_register', 5, 60);
     if (rateLimitResponse) return rateLimitResponse;
@@ -278,9 +259,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Email and password login
-   */
   static async login(req: NextRequest) {
     const rateLimitResponse = await enforceRateLimit(req, 'auth_login', 5, 60);
     if (rateLimitResponse) return rateLimitResponse;
@@ -305,9 +283,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Backward-compatibility alias
-   */
   static async retiredPasswordEndpoint() {
     return NextResponse.json(
       {
