@@ -1,5 +1,4 @@
 import { logger } from '@/lib/logger';
-// Production Document and Entity Ingestion Pipeline using BGE-M3 (1024 dims).
 
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { Prisma } from '@prisma/client';
@@ -30,7 +29,6 @@ export class DocumentIngestionService {
     separators: ['\n\n', '\n', '. ', ' ', ''],
   });
 
-  // Extract raw text from buffer or string based on file type.
   static async extractText(input: IngestFileInput): Promise<string> {
     if (input.content && input.content.trim().length > 0) {
       return input.content;
@@ -48,11 +46,9 @@ export class DocumentIngestionService {
       return parsed.text || '';
     }
 
-    // Default text or markdown decoding
     return input.buffer.toString('utf-8');
   }
 
-  // Ingest a document file or content payload into PostgreSQL pgvector.
   static async ingestDocument(input: IngestFileInput): Promise<IngestResult> {
     if (!isEmbeddingConfigured()) {
       return {
@@ -76,7 +72,6 @@ export class DocumentIngestionService {
         };
       }
 
-      // Split text into chunks
       const chunks = await this.splitter.splitText(rawText);
       if (chunks.length === 0) {
         return {
@@ -87,7 +82,6 @@ export class DocumentIngestionService {
         };
       }
 
-      // Generate real vector embeddings in batch
       const embeddings = await generateEmbeddings(chunks);
 
       const chunkInputs: IngestChunkInput[] = chunks.map((chunkText, idx) => ({
@@ -103,7 +97,7 @@ export class DocumentIngestionService {
         embedding: embeddings[idx],
       }));
 
-      // Atomic transactional replacement: deletes existing chunks and inserts new ones within a single transaction
+      // Replace old and new chunks in one transaction so searches never see partial documents.
       let inserted = 0;
       await prisma.$transaction(async (tx) => {
         await tx.$executeRaw(

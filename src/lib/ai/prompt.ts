@@ -1,5 +1,3 @@
-// Production RAG Prompts and LangChain PromptTemplates for GrowEarn.
-
 import { PromptTemplate, ChatPromptTemplate } from '@langchain/core/prompts';
 
 export const SYSTEM_RAG_PROMPT = `You are GrowEarn AI, the career advisor and software engineering assistant for the GrowEarn platform.

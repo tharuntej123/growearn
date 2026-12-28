@@ -1,5 +1,4 @@
-// Structured JSON & Leveled Logger for GrowEarn Platform
-// Eliminates raw unstructured console calls, avoids emoji logs, and outputs standardized logs.
+// Structured JSON logger.
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 

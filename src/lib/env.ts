@@ -1,6 +1,3 @@
-// Centralized Environment Variable Validation via Zod
-// Validates all required database, payment, authentication, and AI microservice configurations.
-
 import { z } from 'zod';
 
 const isProd = process.env.APP_ENV === 'production';
@@ -11,7 +8,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   DIRECT_URL: z.string().optional(),
   
-  // Authentication & Security: strictly enforced without hardcoded fallback secrets in production
+  // Required without a fallback in production.
   AUTH_SECRET: isProd
     ? z.string().min(32, 'AUTH_SECRET must be at least 32 characters in production')
     : z.string().min(32).optional(),
@@ -22,18 +19,15 @@ const envSchema = z.object({
     : z.string().min(16).default('development-internal-key-32-characters-minimum'),
   PREVIOUS_INTERNAL_SERVICE_KEY: z.string().optional(),
   
-  // Google OAuth
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
 
-  // Cashfree Payment Gateway
   CASHFREE_APP_ID: z.string().optional(),
   CASHFREE_SECRET_KEY: z.string().optional(),
   CASHFREE_ENVIRONMENT: z.enum(['TEST', 'PRODUCTION', 'sandbox', 'production']).default('sandbox'),
   CASHFREE_WEBHOOK_SECRET: z.string().optional(),
 
-  // AI & RAG Infrastructure
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
   EMBEDDING_BASE_URL: z.string().default('http://127.0.0.1:11434'),

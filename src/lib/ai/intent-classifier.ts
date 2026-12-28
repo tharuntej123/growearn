@@ -1,5 +1,3 @@
-// Production Intent Classifier for user queries on GrowEarn.
-
 import { generateEmbedding, isEmbeddingConfigured } from './embeddings';
 
 export type IntentCategory = 'course' | 'mentor' | 'jobs' | 'roadmap' | 'profile' | 'general';

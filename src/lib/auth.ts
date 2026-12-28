@@ -39,7 +39,6 @@ export interface SessionPayload {
   avatarUrl?: string | null;
 }
 
-// Backward-compatible type alias for existing codebase call sites
 export type JWTPayload = SessionPayload;
 
 export type CanonicalRole = 'LEARNER' | 'FREELANCER' | 'MENTOR' | 'COMPANY' | 'ADMIN';
@@ -72,7 +71,7 @@ export function isRoleAllowed(userRole: string | undefined, allowedRoles: string
   } catch {
     return false;
   }
-  if (normalizedUserRole === 'ADMIN') return true; // ADMIN has superuser access
+  if (normalizedUserRole === 'ADMIN') return true; // Admins can access every role-protected route.
   return allowedRoles.some((r) => {
     try {
       return normalizeRole(r) === normalizedUserRole;
