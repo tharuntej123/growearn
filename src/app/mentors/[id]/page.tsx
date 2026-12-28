@@ -28,7 +28,6 @@ export default function MentorDetailPage() {
   const [mentor, setMentor] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Mentorship request modal
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [topic, setTopic] = useState('');
   const [message, setMessage] = useState('');
