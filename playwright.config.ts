@@ -1,9 +1,7 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Playwright Configuration for GrowEarn End-to-End Browser Tests
- */
+// Playwright configuration for end-to-end browser tests.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
