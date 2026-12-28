@@ -1,4 +1,4 @@
-// Real Live Semantic RAG & pgvector HNSW Verification Proof with Local BGE-M3 (1024-dim).
+// Live semantic RAG and pgvector HNSW check with local BGE-M3 (1024-dim).
 
 import { prisma } from '@/lib/prisma';
 import { PgVectorStore } from '@/lib/ai/vector-store';

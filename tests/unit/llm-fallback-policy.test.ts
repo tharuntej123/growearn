@@ -1,5 +1,4 @@
-// LLM Resiliency & Fallback Policy Test Suite
-// Verifies that 401/400 fail immediately while 429/5xx and timeouts trigger model fallback.
+// Tests for LLM fallback policy (fail fast on 400/401, retry on 429/5xx/timeouts).
 
 import assert from 'node:assert';
 import { LLMFallbackPolicy } from '@/lib/ai/llm-fallback';
@@ -7,7 +6,7 @@ import { LLMFallbackPolicy } from '@/lib/ai/llm-fallback';
 export async function runFallbackPolicyTests() {
   console.log('🔄 Testing LLM Selective Fallback Policy...');
 
-  // 1. Errors that MUST trigger fallback
+  // Errors that should trigger fallback
   const fallbackCodes = [429, 500, 502, 503, 504];
   for (const code of fallbackCodes) {
     assert.strictEqual(
