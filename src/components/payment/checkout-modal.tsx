@@ -123,7 +123,6 @@ export function CheckoutModal({
         throw new Error('Cashfree payment session ID not returned by server');
       }
 
-      // 2. Load Cashfree SDK
       const sdkLoaded = await loadCashfreeSdk();
       const cashfreeFactory = (window as unknown as WindowWithCashfree).Cashfree;
       if (!sdkLoaded || !cashfreeFactory) {
@@ -135,7 +134,6 @@ export function CheckoutModal({
         mode: isProduction ? 'production' : 'sandbox',
       });
 
-      // 3. Launch Cashfree hosted checkout modal
       try {
         await cashfree.checkout({
           paymentSessionId,
@@ -145,7 +143,6 @@ export function CheckoutModal({
         logger.warn('Cashfree checkout modal interaction closed/dismissed', { error: sdkError });
       }
 
-      // 4. Server-side payment reconciliation: Ask server to verify with Cashfree API
       await verifyOrderOnServer(orderId);
     } catch (err: unknown) {
       const errObj = err as Error;
