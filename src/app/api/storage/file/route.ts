@@ -14,7 +14,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Missing key parameter' }, { status: 400 });
     }
 
-    // 1. Check signature authentication if provided
     let isSignatureValid = false;
     if (expires && sig) {
       const expNum = parseInt(expires, 10);
@@ -23,23 +22,20 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // 2. Check session authentication if signature is not present or invalid
+    // Without a valid signed URL, allow the file owner, an admin, or a company the user applied to.
     let isSessionAuthorized = false;
     if (!isSignatureValid) {
       const authUser = await getCurrentUser(req);
       if (authUser) {
-        // Admin has full access
         if (authUser.role === 'ADMIN') {
           isSessionAuthorized = true;
         } else if (key.startsWith('resumes/')) {
-          // Extract owner userId from key: "resumes/{userId}/..."
           const parts = key.split('/');
           const ownerId = parts[1];
 
           if (authUser.id === ownerId) {
             isSessionAuthorized = true;
           } else if (authUser.role === 'COMPANY') {
-            // Check if employer/company has an active job application from this user
             const application = await prisma.application.findFirst({
               where: {
                 applicantId: ownerId,
@@ -60,7 +56,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden: You do not have permission to access this resource' }, { status: 403 });
     }
 
-    // Download / stream file
     const file = await StorageService.download(key);
     const filename = key.split('/').pop() || 'download';
 

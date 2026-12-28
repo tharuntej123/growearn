@@ -70,7 +70,6 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Concurrently retrieve candidates from database and perform vector search
     const vectorSimilarities: Record<string, number> = {};
     let isVectorSearchApplied = false;
 

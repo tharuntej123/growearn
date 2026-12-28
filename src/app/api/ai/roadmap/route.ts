@@ -7,8 +7,6 @@ import { CareerRoadmapService } from '@/lib/ai/roadmap.service';
 import { prisma } from '@/lib/prisma';
 import { enforceRateLimit } from '@/lib/rate-limiter';
 
-// Learner AI Roadmap Generation Endpoint.
-// Exclusively restricted to the LEARNER role with live Tavily search grounding.
 export async function POST(req: NextRequest) {
   try {
     const authUser = await getCurrentUser(req);
@@ -20,7 +18,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Role-based authorization: Exclusively restricted to LEARNER role
     if (authUser.role !== 'LEARNER') {
       return apiError(
         'Forbidden: AI roadmap generation is exclusively available for the LEARNER role',
@@ -29,7 +26,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Rate limit: 15 requests / minute per user
     const rateLimitResponse = await enforceRateLimit(req, 'ai:roadmap', 15, 60, authUser.id);
     if (rateLimitResponse) return rateLimitResponse;
 
@@ -42,7 +38,6 @@ export async function POST(req: NextRequest) {
     const exp = body.experienceLevel || userContext?.profile?.experienceLevel;
     const goal = body.careerGoal || userContext?.profile?.careerGoal;
 
-    // Generate roadmap using isolated Tavily web search + LLM grounding
     const roadmap = await CareerRoadmapService.generateForLearnerWithTavily({
       userRole: authUser.role,
       skills,
@@ -51,7 +46,6 @@ export async function POST(req: NextRequest) {
       careerGoal: goal,
     });
 
-    // Save or update roadmap and progress using existing database models
     const existing = await prisma.careerRoadmap.findUnique({
       where: { userId: authUser.id },
     });
