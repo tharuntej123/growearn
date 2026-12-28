@@ -10,7 +10,6 @@ export async function POST(req: NextRequest) {
   try {
     const authUser = await getCurrentUser(req);
 
-    // Rate limit: 15 requests / minute per user or IP
     const rateLimitResponse = await enforceRateLimit(req, 'ai:rag-recommendations', 15, 60, authUser?.id);
     if (rateLimitResponse) return rateLimitResponse;
 
@@ -57,7 +56,7 @@ export async function POST(req: NextRequest) {
           },
         });
       } catch {
-        // Non-fatal logging
+        // Roadmap persistence is optional for this lookup.
       }
     }
 

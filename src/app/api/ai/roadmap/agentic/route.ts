@@ -58,7 +58,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Rate limit: 10 requests / minute per user
     const rateLimitResponse = await enforceRateLimit(req, 'ai:roadmap:agentic', 10, 60, authUser.id);
     if (rateLimitResponse) return rateLimitResponse;
 
@@ -105,7 +104,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000); // 12-second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 12000); // 12s timeout
 
       const agentRes = await fetch(`${agentsServiceUrl}/roadmap`, {
         method: 'POST',

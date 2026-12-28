@@ -12,11 +12,10 @@ export async function POST(req: NextRequest) {
       return apiError('Unauthorized', 'UNAUTHORIZED', 401);
     }
 
-    // Rate limit: 5 uploads per 5 minutes per user
     const rateLimitResponse = await enforceRateLimit(req, 'storage:upload-resume', 5, 300, authUser.id);
     if (rateLimitResponse) return rateLimitResponse;
 
-    // Pre-flight check: Reject uploads exceeding 10MB before buffering multipart payload
+    // Reject requests larger than 10 MB before buffering the multipart body in memory.
     const contentLength = req.headers.get('content-length');
     if (contentLength && parseInt(contentLength, 10) > 10 * 1024 * 1024) {
       return apiError('Upload payload exceeds 10MB limit', 'PAYLOAD_TOO_LARGE', 413);
@@ -41,7 +40,6 @@ export async function POST(req: NextRequest) {
 
     const kbSize = (uploadResult.sizeBytes / 1024).toFixed(0);
 
-    // Persist resume metadata & keys in database profile
     await prisma.profile.upsert({
       where: { userId: authUser.id },
       update: {

@@ -34,7 +34,6 @@ export async function GET(
     return apiError('Proposal not found', 'NOT_FOUND', 404);
   }
 
-  // Enforce IDOR protection: only proposal author, job company, or admin can read
   const isFreelancer = proposal.professionalId === user.id;
   const isCompany = proposal.job.companyId === user.id;
   const isAdmin = user.role === 'ADMIN';
