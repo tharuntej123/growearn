@@ -39,7 +39,6 @@ export class MessagingController {
         return apiError('Unauthorized', 'UNAUTHORIZED', 401);
       }
 
-      // Rate limit: 20 conversations / minute
       const rateLimitResponse = await enforceRateLimit(req, 'messages:conversation-start', 20, 60, authUser.id);
       if (rateLimitResponse) return rateLimitResponse;
 
@@ -112,7 +111,6 @@ export class MessagingController {
         return apiError('Unauthorized', 'UNAUTHORIZED', 401);
       }
 
-      // Rate limit: 60 messages / minute
       const rateLimitResponse = await enforceRateLimit(req, 'messages:send', 60, 60, authUser.id);
       if (rateLimitResponse) return rateLimitResponse;
 
