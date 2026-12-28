@@ -68,7 +68,6 @@ export class PaymentVerificationService {
 
     const provider = PaymentProviderFactory.getCashfreeProvider();
 
-    // 2. Fetch authoritative payment status directly from Cashfree API
     const verification = await provider.verifyPayment({
       providerOrderId: order.providerOrderId,
       providerPaymentId: input.paymentId,
@@ -108,7 +107,6 @@ export class PaymentVerificationService {
       throw new Error(`Payment verification amount mismatch: Expected ₹${order.amount}, received ₹${verification.amount}`);
     }
 
-    // 3. Process Transactionally
     const transactionResult = await prisma.$transaction(async (tx) => {
       // Mark order as PAID
       await tx.paymentOrder.update({
