@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load environment variables from repo root
+# Load env files from repo root before reading module config below.
 _repo_root = Path(__file__).resolve().parent.parent.parent
 load_dotenv(_repo_root / ".env.local")
 load_dotenv(_repo_root / ".env")
@@ -22,12 +22,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("growearn-agents")
 
-# Internal service authentication configuration
 INTERNAL_SERVICE_KEY = os.getenv("INTERNAL_SERVICE_KEY", "").strip()
 INTERNAL_SERVICE_KEY_PREVIOUS = os.getenv("INTERNAL_SERVICE_KEY_PREVIOUS", "").strip()
 ENVIRONMENT = os.getenv("NODE_ENV", os.getenv("ENVIRONMENT", "development")).lower()
 
-# Enforce strict 32+ character key requirement in production environments
 if ENVIRONMENT == "production":
     if not INTERNAL_SERVICE_KEY or len(INTERNAL_SERVICE_KEY) < 32:
         logger.critical("FATAL: INTERNAL_SERVICE_KEY must be configured with >= 32 characters in production.")
@@ -36,11 +34,7 @@ if ENVIRONMENT == "production":
 api_key_header = APIKeyHeader(name="X-Internal-Secret", auto_error=False)
 
 def verify_internal_secret(header_secret: str = Security(api_key_header)):
-    """
-    Verifies that the caller provides a valid internal service secret using constant-time comparison.
-    Supports current and previous keys for seamless zero-downtime rotation.
-    """
-    # Require X-Internal-Secret unconditionally across all environments
+    """Checks X-Internal-Secret in constant time, allowing one previous key for rotation."""
     if not header_secret:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -71,7 +65,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Tighten CORS: Restrict to explicit application origins with credentials
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 if not allowed_origins:
@@ -87,10 +80,7 @@ app.add_middleware(
 
 @app.get("/health")
 def health_check():
-    """
-    Public health check endpoint returning service operational status.
-    Returns no sensitive configuration or environment data.
-    """
+    """Health check without config or env details."""
     return {
         "status": "ok",
         "service": "growearn-agents",
@@ -99,10 +89,7 @@ def health_check():
 
 @app.post("/roadmap", response_model=RoadmapResponse, dependencies=[Depends(verify_internal_secret)])
 def generate_roadmap(request: RoadmapRequest):
-    """
-    Generate an agent-grounded, peer-reviewed 4-phase career roadmap.
-    Requires valid internal service secret header.
-    """
+    """Generates a 4-phase career roadmap via the CrewAI agents."""
     if not request.role or not request.role.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -122,7 +109,6 @@ def generate_roadmap(request: RoadmapRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    # Bind to private localhost interface by default
     bind_host = os.getenv("AGENTS_HOST", "127.0.0.1")
     bind_port = int(os.getenv("AGENTS_PORT", "8000"))
     uvicorn.run(app, host=bind_host, port=bind_port)
