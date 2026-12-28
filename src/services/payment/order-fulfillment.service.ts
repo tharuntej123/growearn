@@ -1,10 +1,7 @@
 import { Prisma, PaymentOrder } from '@prisma/client';
 
 export class OrderFulfillmentService {
-  /**
-   * Unified, idempotent fulfillment engine for both COURSE and MENTORSHIP orders.
-   * Executed within a transactional client to ensure atomic state transitions.
-   */
+  // Runs inside the caller's transaction so order fulfillment and entitlements commit atomically.
   public static async fulfillOrder(
     tx: Prisma.TransactionClient,
     order: PaymentOrder,

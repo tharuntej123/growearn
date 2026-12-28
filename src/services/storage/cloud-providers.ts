@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import { logger } from '@/lib/logger';
 import { IStorageProvider, StorageProviderType, StorageObjectMetadata } from '../storage.service';
 
-// AWS S3 Storage Provider
 export class S3StorageProvider implements IStorageProvider {
   readonly providerType: StorageProviderType = 's3';
   private bucket: string;
@@ -115,7 +114,6 @@ export class S3StorageProvider implements IStorageProvider {
   }
 }
 
-// Cloudflare R2 Storage Provider (S3-Compatible API)
 export class R2StorageProvider implements IStorageProvider {
   readonly providerType: StorageProviderType = 'r2';
   private bucket: string;

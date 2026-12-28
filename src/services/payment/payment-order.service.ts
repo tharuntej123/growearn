@@ -4,8 +4,7 @@ import { PaymentProviderFactory } from './payment-provider.factory';
 import { CreateOrderResult } from './payment.service';
 
 export class PaymentOrderService {
-  // Create an order for a paid course purchase.
-  // Authoritative price is queried strictly from PostgreSQL.
+  // Reads the course price from the database so clients cannot tamper with amounts.
   public static async createCoursePaymentOrder(
     userId: string,
     courseId: string,
@@ -29,7 +28,6 @@ export class PaymentOrderService {
       throw new Error('This course is not currently published for purchase');
     }
 
-    // Check if user already owns or is enrolled in the course
     const existingEnrollment = await prisma.enrollment.findUnique({
       where: { studentId_courseId: { studentId: userId, courseId } },
     });
@@ -45,7 +43,6 @@ export class PaymentOrderService {
 
     const provider = PaymentProviderFactory.getCashfreeProvider();
 
-    // Idempotency check: if existing pending order with same key exists for user
     if (idempotencyKey) {
       const existingOrder = await prisma.paymentOrder.findUnique({
         where: { idempotencyKey },

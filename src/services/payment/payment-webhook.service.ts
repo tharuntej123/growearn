@@ -4,14 +4,12 @@ import { PaymentProviderFactory } from './payment-provider.factory';
 import { OrderFulfillmentService } from './order-fulfillment.service';
 
 export class PaymentWebhookService {
-  // Real Cashfree Webhook Verification & Idempotent Event Processing.
   public static async processWebhook(
     rawBody: string,
     headers: Record<string, string | string[] | undefined>
   ): Promise<{ status: string; eventId: string; processed: boolean; error?: string }> {
     const provider = PaymentProviderFactory.getCashfreeProvider();
 
-    // 1. Cryptographic validation via Cashfree provider
     const webhookResult = await provider.verifyWebhook(rawBody, headers);
     if (!webhookResult.verified) {
       throw new Error('Invalid Cashfree webhook cryptographic signature');
@@ -19,7 +17,6 @@ export class PaymentWebhookService {
 
     const { eventId, eventType, providerOrderId, providerPaymentId, status, rawEvent, failureReason, refundAmount, amount } = webhookResult;
 
-    // 2. Strict idempotency check: check if event was already processed
     const existingEvent = await prisma.webhookEvent.findUnique({
       where: { eventId },
     });
@@ -30,7 +27,6 @@ export class PaymentWebhookService {
 
     try {
       await prisma.$transaction(async (tx) => {
-        // Record incoming event
         await tx.webhookEvent.upsert({
           where: { eventId },
           update: {
@@ -53,7 +49,6 @@ export class PaymentWebhookService {
           });
 
           if (order) {
-            // Validate amount matches persisted order amount
             if (amount !== undefined && Math.abs(Number(order.amount) - amount) > 0.01) {
               throw new Error(`Webhook amount mismatch: order expects ₹${order.amount}, received ₹${amount}`);
             }
