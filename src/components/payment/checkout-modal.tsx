@@ -60,7 +60,6 @@ export function CheckoutModal({
 
   if (!isOpen) return null;
 
-  // Dynamically load official Cashfree Web JS SDK v3
   const loadCashfreeSdk = (): Promise<boolean> => {
     return new Promise((resolve) => {
       if ((window as unknown as WindowWithCashfree).Cashfree) {
@@ -87,7 +86,6 @@ export function CheckoutModal({
     setErrorMessage(null);
 
     try {
-      // 1. Create order on the server
       const randomSuffix = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now().toString(36);
       const idempotencyKey = `idemp_${Date.now()}_${randomSuffix}`;
       const payload: Record<string, unknown> = {
