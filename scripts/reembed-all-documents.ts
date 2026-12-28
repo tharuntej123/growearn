@@ -22,7 +22,7 @@ import { formatVectorForPg } from '../src/lib/ai/vector-store';
 
 async function reembedAll() {
   console.log('================================================================================');
-  console.log('🚀 GROEARN LOCAL BGE-M3 (1024-DIM) VECTOR RE-EMBEDDING PIPELINE');
+  console.log('🚀 GROWEARN LOCAL BGE-M3 (1024-DIM) VECTOR RE-EMBEDDING PIPELINE');
   console.log('================================================================================\n');
 
   const provider = getEmbeddingProvider();
@@ -204,7 +204,7 @@ async function reembedAll() {
 
   // 6. Platform Overview Knowledge
   console.log('🌐 Re-embedding Platform Ecosystem Overview...');
-  const platformDoc = `GroEarn is a unified platform connecting 4 canonical profiles:
+  const platformDoc = `GrowEarn is a unified platform connecting 4 canonical profiles:
 1. Learner: Discovers career roadmaps, enrolls in structured courses, books 1-on-1 mentorship sessions, and earns verifiable skill certificates.
 2. Mentor: Instructs technical courses, provides 1-on-1 career coaching, guides learners, and earns marketplace payouts.
 3. Freelancer: Discovers freelance gigs and full-time opportunities, submits proposals, builds portfolios, and delivers client projects.
@@ -217,7 +217,7 @@ async function reembedAll() {
     VALUES (gen_random_uuid()::text, $1, 'platform_ecosystem_overview', 'knowledge_base', $2::jsonb, $3::vector, NOW())
     `,
     platformDoc,
-    JSON.stringify({ title: 'GroEarn Ecosystem Overview', type: 'knowledge' }),
+    JSON.stringify({ title: 'GrowEarn Ecosystem Overview', type: 'knowledge' }),
     platformVectorStr
   );
   totalIngested++;
