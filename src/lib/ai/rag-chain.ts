@@ -88,9 +88,6 @@ export async function executeRAGWithTracing(input: RAGChainInput): Promise<strin
 }
 
 export class ProductionRAGChain {
-  /**
-   * Executes the full production RAG pipeline using LangChain RunnableSequence.
-   */
   static async execute(
     question: string,
     userContext?: UserAIContext | null
@@ -107,10 +104,8 @@ export class ProductionRAGChain {
       };
     }
 
-    // 1. Structured Intent Classification
     const { intent } = await IntentClassifier.classify(q);
 
-    // 2. Query pgvector Vector Store via PgVectorRetriever with role-based isolation
     let chunkRecords: DocumentChunkRecord[] = [];
     const retriever = new PgVectorRetriever({
       topK: 5,
@@ -146,7 +141,6 @@ export class ProductionRAGChain {
 
     const sources = Array.from(new Set(retrievedDocuments.map((d) => d.source)));
 
-    // 3. User profile context snippet
     let userSnippet: string | undefined = undefined;
     if (userContext) {
       const userSkills = userContext.skills?.join(', ') || 'None added yet';
@@ -154,7 +148,6 @@ export class ProductionRAGChain {
       userSnippet = `[User Profile Context: ${userContext.name}]\n- Target Role: ${targetRole}\n- Verified Skills: ${userSkills}\n- Experience Level: ${userContext.profile?.experienceLevel || 'Intermediate'}`;
     }
 
-    // 4. Grounded LLM Generation using LangChain RunnableSequence
     let answer = '';
     const hasGroqApiKey = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim().length > 0);
 

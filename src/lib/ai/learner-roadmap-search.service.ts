@@ -72,7 +72,6 @@ export class LearnerRoadmapSearchService {
     const query = this.buildSearchQuery(options);
     const cacheKey = `${query.toLowerCase()}__${options.maxResults || 5}`;
 
-    // 1. Check in-memory cache to save API credits
     const cached = this.cache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL_MS) {
       return cached.results;
@@ -114,7 +113,6 @@ export class LearnerRoadmapSearchService {
         return [];
       }
 
-      // 2. Validate, normalize, and deduplicate results
       const seenUrls = new Set<string>();
       const normalizedResults: TavilySearchResult[] = [];
 
