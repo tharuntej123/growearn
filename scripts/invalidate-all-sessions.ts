@@ -1,5 +1,4 @@
-// Security Maintenance Script: Invalidate All Active Sessions
-// Run after security patching and password reset deployments.
+// Revokes all active sessions in the database (run after security or auth changes).
 
 import { prisma } from '../src/lib/prisma';
 
