@@ -337,9 +337,6 @@ export class OAuthService {
     };
   }
 
-  /**
-   * Confirms linking a Google identity to an existing GrowEarn account.
-   */
   static async confirmAccountLink(params: {
     linkingToken: string;
     ipAddress?: string;

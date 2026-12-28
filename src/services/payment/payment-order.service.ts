@@ -70,7 +70,6 @@ export class PaymentOrderService {
     const receipt = `rcpt_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     const internalOrderId = `ord_c_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
-    // 1. Persist initial order record in database with status CREATED
     const internalOrder = await prisma.paymentOrder.create({
       data: {
         userId,
@@ -93,7 +92,6 @@ export class PaymentOrderService {
     });
 
     try {
-      // 2. Call Cashfree Orders API to create real PG order session
       const providerOrder = await provider.createOrder({
         orderId: internalOrderId,
         amount: price,
@@ -117,7 +115,6 @@ export class PaymentOrderService {
         },
       });
 
-      // 3. Update order notes with payment session id and checkout payload
       await prisma.paymentOrder.update({
         where: { id: internalOrder.id },
         data: {
@@ -230,7 +227,6 @@ export class PaymentOrderService {
       }
     }
 
-    // 1. Persist initial order record
     const internalOrder = await prisma.paymentOrder.create({
       data: {
         userId,
@@ -255,7 +251,6 @@ export class PaymentOrderService {
     });
 
     try {
-      // 2. Call Cashfree
       const providerOrder = await provider.createOrder({
         orderId: internalOrderId,
         amount: price,
@@ -281,7 +276,6 @@ export class PaymentOrderService {
         },
       });
 
-      // 3. Update order notes with session ID
       await prisma.paymentOrder.update({
         where: { id: internalOrder.id },
         data: {
