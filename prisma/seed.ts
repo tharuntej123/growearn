@@ -1,5 +1,4 @@
-// GrowEarn Database Seed Orchestrator
-// Seeds reference data by default; loads demo fixtures when in development/demo environments.
+// Seeds reference data, and loads demo fixtures outside production.
 
 import { seedReferenceData } from './seed/reference';
 

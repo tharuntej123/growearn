@@ -32,7 +32,6 @@ export default function JobDetailPage() {
   const [matchResult, setMatchResult] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Application form state
   const [coverLetter, setCoverLetter] = useState('');
   const [isApplying, setIsApplying] = useState(false);
   const [showApplyModal, setShowApplyModal] = useState(false);

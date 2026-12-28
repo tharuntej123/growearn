@@ -1,4 +1,4 @@
-// 10 Production-Grade Technical Career Roadmaps (Strictly Structured from Basic to Advanced).
+// Built-in career roadmaps ordered from beginner to advanced.
 
 export interface RoadmapPhaseCatalogItem {
   phaseNumber: number;

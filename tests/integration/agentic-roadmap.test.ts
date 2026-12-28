@@ -34,7 +34,6 @@ export async function runAgenticRoadmapTests() {
     // Database offline in unit test mode
   }
 
-  // 1. Unauthenticated request returns 401
   {
     const req = new NextRequest('http://localhost:3000/api/ai/roadmap/agentic', {
       method: 'POST',
@@ -46,7 +45,6 @@ export async function runAgenticRoadmapTests() {
     assert(res.status === 401, 'Unauthenticated request rejected with 401');
   }
 
-  // 2. Non-LEARNER role returns 403
   {
     const req = new NextRequest('http://localhost:3000/api/ai/roadmap/agentic', {
       method: 'POST',
@@ -62,7 +60,6 @@ export async function runAgenticRoadmapTests() {
     assert(res.status === 403, 'Non-LEARNER role rejected with 403 Forbidden');
   }
 
-  // 3. Invalid payload returns 400
   {
     const req = new NextRequest('http://localhost:3000/api/ai/roadmap/agentic', {
       method: 'POST',
@@ -78,7 +75,6 @@ export async function runAgenticRoadmapTests() {
     assert(res.status === 400, 'Empty target payload rejected with 400 Bad Request');
   }
 
-  // 4. Fallback when Python service is down / unreachable
   {
     const originalFetch = global.fetch;
     // Mock fetch to simulate Python service network failure
@@ -121,7 +117,6 @@ export async function runAgenticRoadmapTests() {
     }
   }
 
-  // 5. Successful mock response from Python CrewAI service
   {
     const originalFetch = global.fetch;
     const mockCrewResponse = {

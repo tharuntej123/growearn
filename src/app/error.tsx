@@ -14,7 +14,6 @@ export default function RootError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error for observability
     logger.error('Root application boundary caught error', { error: error.message, digest: error.digest });
   }, [error]);
 

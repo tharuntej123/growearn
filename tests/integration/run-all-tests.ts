@@ -1,4 +1,4 @@
-// Master End-to-End Automated Test Suite for GrowEarn (Second Deep Verification Pass).
+// Integration and security test runner for GrowEarn.
 
 import { prisma } from '@/lib/prisma';
 import { AuthService } from '@/services/auth.service';

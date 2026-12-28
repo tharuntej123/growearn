@@ -11,7 +11,6 @@ export interface VerifyPaymentInput {
 }
 
 export class PaymentVerificationService {
-  // Cryptographically verify payment status with Cashfree server API and execute transaction.
   public static async verifyAndProcessPayment(
     userId: string,
     input: VerifyPaymentInput
@@ -28,7 +27,6 @@ export class PaymentVerificationService {
       throw new Error('Order ID is required for payment verification');
     }
 
-    // 1. Lookup existing PaymentOrder
     const order = await prisma.paymentOrder.findFirst({
       where: {
         OR: [{ id: providerOrderId }, { providerOrderId: providerOrderId }],
@@ -70,7 +68,6 @@ export class PaymentVerificationService {
 
     const provider = PaymentProviderFactory.getCashfreeProvider();
 
-    // 2. Fetch authoritative payment status directly from Cashfree API
     const verification = await provider.verifyPayment({
       providerOrderId: order.providerOrderId,
       providerPaymentId: input.paymentId,
@@ -110,7 +107,6 @@ export class PaymentVerificationService {
       throw new Error(`Payment verification amount mismatch: Expected ₹${order.amount}, received ₹${verification.amount}`);
     }
 
-    // 3. Process Transactionally
     const transactionResult = await prisma.$transaction(async (tx) => {
       // Mark order as PAID
       await tx.paymentOrder.update({

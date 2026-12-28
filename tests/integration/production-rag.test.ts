@@ -44,7 +44,6 @@ async function runProductionRAGVerification() {
     return;
   }
 
-  // 1. Test pgvector count
   const chunkCount = await PgVectorStore.countChunks();
   console.log(`📊 Total pgvector chunks in PostgreSQL database: ${chunkCount}`);
   if (chunkCount < 10) {
@@ -52,7 +51,6 @@ async function runProductionRAGVerification() {
   }
   console.log('✅ PASS: pgvector database contains populated embeddings.\n');
 
-  // 2. Test Intent Classifier
   console.log('🧠 Testing Structured Intent Classifier:');
   const testIntents = [
     { query: 'Give me a roadmap for Backend Developer', expected: 'roadmap' },
@@ -72,7 +70,6 @@ async function runProductionRAGVerification() {
   }
   console.log('✅ PASS: Structured Intent Classifier functional.\n');
 
-  // 3. Test Vector Cosine Retrieval with real embedding
   console.log('🔍 Testing pgvector Cosine Similarity Search:');
   const retriever = new PgVectorRetriever({ topK: 5 });
   const retrievedMentors = await retriever.retrieveRecords('Java Spring Boot backend mentor');
@@ -86,7 +83,6 @@ async function runProductionRAGVerification() {
   }
   console.log('✅ PASS: pgvector cosine similarity search returned ranked grounded chunks.\n');
 
-  // 4. Test Production RAG Chain End-to-End
   console.log('🚀 Testing End-to-End Production RAG Chain:');
   const ragResponse = await ProductionRAGChain.execute('Who can mentor me in Java Spring Boot and System Design on GrowEarn?');
   console.log(`   - Intent: ${ragResponse.intent}`);

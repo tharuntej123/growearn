@@ -1,5 +1,4 @@
-// Secure Password Hashing & Verification using Node.js crypto.scrypt
-// Uses 16-byte random salt, 64-byte derived key, and constant-time timingSafeEqual comparison.
+// Password hashing with crypto.scrypt (16-byte random salt, 64-byte key, timingSafeEqual).
 
 import crypto from 'crypto';
 

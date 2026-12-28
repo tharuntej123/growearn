@@ -18,7 +18,6 @@ export async function runHybridSearchTests() {
   console.log('🔍 HYBRID SEARCH & RECIPROCAL RANK FUSION (RRF) TEST SUITE');
   console.log('================================================================================\n');
 
-  // 1. Test Reciprocal Rank Fusion algorithmic scoring directly
   {
     const vectorMatches = [
       { id: 'chunk-A', content: 'Distributed backend design in Java and Spring Boot', similarity: 0.95 },
@@ -67,7 +66,6 @@ export async function runHybridSearchTests() {
     );
   }
 
-  // 2. Test keywordSearch with SQL tsvector
   {
     try {
       const results = await keywordSearch('Next.js', 5);
@@ -79,7 +77,6 @@ export async function runHybridSearchTests() {
     }
   }
 
-  // 3. Test hybridSearch integration
   {
     const dummyVector = Array.from({ length: 1024 }, (_, i) => Math.cos(i) * 0.05);
 

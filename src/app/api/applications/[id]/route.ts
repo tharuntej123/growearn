@@ -19,7 +19,6 @@ export async function GET(
     return apiError('Application not found', 'NOT_FOUND', 404);
   }
 
-  // Enforce IDOR protection: only the applicant, company owner, or admin can view this application
   const isApplicant = application.applicantId === user.id;
   const isCompany = application.job.companyId === user.id;
   const isAdmin = user.role === 'ADMIN';
@@ -46,7 +45,6 @@ export async function PATCH(
     return apiError('Application not found', 'NOT_FOUND', 404);
   }
 
-  // Ensure only the company owner or admin can update status
   if (application.job.companyId !== user.id && user.role !== 'ADMIN') {
     return apiError('You do not have permission to update this application', 'FORBIDDEN', 403);
   }

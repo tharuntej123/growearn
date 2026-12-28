@@ -1,6 +1,4 @@
-// Automated Unit & Integration Tests for Isolated Tavily Search in Learner Roadmap Generation.
-// Verifies: Strict scope restriction to LEARNER role, mock Tavily search, prompt sanitization,
-// error/timeout resilience, schema validation, source retention, and zero interference with other RAG pipelines.
+// Tests for isolated Tavily search in learner roadmap generation.
 
 import fs from 'fs';
 import path from 'path';

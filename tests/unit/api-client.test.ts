@@ -4,11 +4,9 @@ import { z } from 'zod';
 async function runApiClientTests() {
   console.log('🧪 Running ApiClient Verification Tests...');
 
-  // Mock global fetch
   const originalFetch = global.fetch;
 
   try {
-    // 1. Success test with schema
     const testSchema = z.object({ id: z.string(), title: z.string() });
     global.fetch = async () =>
       new Response(JSON.stringify({ success: true, data: { id: 'c1', title: 'React 19' } }), {
@@ -22,7 +20,6 @@ async function runApiClientTests() {
     }
     console.log('  ✅ PASS: 200 OK parsed and validated against Zod schema');
 
-    // 2. 401 Unauthorized
     global.fetch = async () =>
       new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
         status: 401,
@@ -35,7 +32,6 @@ async function runApiClientTests() {
     }
     console.log('  ✅ PASS: 401 Unauthorized returns structured unauth error');
 
-    // 3. 429 Rate limited with Retry-After
     global.fetch = async () =>
       new Response(JSON.stringify({ success: false, error: 'Too Many Requests' }), {
         status: 429,
@@ -48,7 +44,6 @@ async function runApiClientTests() {
     }
     console.log('  ✅ PASS: 429 Rate limited extracts Retry-After header');
 
-    // 4. 500 Server error
     global.fetch = async () =>
       new Response(JSON.stringify({ success: false, error: 'Internal Database Crash' }), {
         status: 500,

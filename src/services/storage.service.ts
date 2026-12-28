@@ -33,8 +33,7 @@ export interface IStorageProvider {
   download(key: string): Promise<{ buffer: Buffer; mimeType: string }>;
 }
 
-// Local File System Storage Provider (Secure Dev Fallback)
-// Stores private files in secure non-public directory.
+// Stores uploaded files outside public/ so direct HTTP requests cannot bypass signed URL checks.
 export class LocalStorageProvider implements IStorageProvider {
   readonly providerType: StorageProviderType = 'local';
   private privateBaseDir = path.join(process.cwd(), 'storage', 'private');
@@ -51,7 +50,7 @@ export class LocalStorageProvider implements IStorageProvider {
     try {
       await fs.mkdir(targetDir, { recursive: true });
     } catch {
-      // directory exists
+      // Directory already exists.
     }
   }
 

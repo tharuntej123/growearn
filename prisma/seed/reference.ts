@@ -1,6 +1,4 @@
-// Idempotent Production-Safe Reference Data Seed
-// Contains strictly taxonomy, skills, roles, and static system configurations.
-// Safe to run repeatedly in production environments. Zero mock users, zero mock ratings.
+// Idempotent reference seed for skills and taxonomy; safe to run in production.
 
 import { PrismaClient } from '@prisma/client';
 

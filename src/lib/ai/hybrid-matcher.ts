@@ -21,9 +21,7 @@ export interface JobMatchRequirement {
 }
 
 export class HybridMatcher {
-  /**
-   * Computes exact skill intersection without arbitrary baseline score inflation.
-   */
+  // Exact skill intersection with no baseline score inflation.
   public static calculateSkillOverlap(
     userSkills: string[],
     requiredSkills: string[]

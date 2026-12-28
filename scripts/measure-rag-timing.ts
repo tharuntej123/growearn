@@ -26,7 +26,6 @@ async function runBenchmark() {
   console.log('📊 GROWEARN PRODUCTION RAG & HNSW VECTOR SEARCH BENCHMARK');
   console.log('================================================================================\n');
 
-  // 1. Verify Database Connectivity
   try {
     await prisma.$queryRaw`SELECT 1`;
     console.log('✅ PostgreSQL Connection: HEALTHY');
@@ -37,7 +36,6 @@ async function runBenchmark() {
     process.exit(1);
   }
 
-  // 2. Verify Embedding Model Connectivity
   const embeddingProvider = getEmbeddingProvider();
   const embHealth = await embeddingProvider.checkHealth();
   if (!embHealth.healthy) {
@@ -47,11 +45,9 @@ async function runBenchmark() {
   }
   console.log(`✅ Embedding Provider: ${embeddingProvider.name} (${embeddingProvider.getModelName()}, 1024-dim) - HEALTHY`);
 
-  // 3. Count Indexed Chunks
   const chunkCount = await PgVectorStore.countChunks();
   console.log(`📦 Total Indexed Document Chunks: ${chunkCount}`);
 
-  // 4. Load Evaluation Query Set
   const evalPath = path.resolve(__dirname, 'eval/queries.json');
   if (!fs.existsSync(evalPath)) {
     console.error(`❌ Evaluation queries file not found at ${evalPath}`);
@@ -60,7 +56,6 @@ async function runBenchmark() {
   const queries: QueryItem[] = JSON.parse(fs.readFileSync(evalPath, 'utf-8'));
   console.log(`📋 Evaluation Dataset: ${queries.length} labelled queries loaded.\n`);
 
-  // 5. Measure Embedding Latency
   console.log('⏳ Running Embedding Generation Benchmarks...');
   const embLatencies: number[] = [];
   const queryEmbeddings: Map<string, number[]> = new Map();
@@ -78,7 +73,6 @@ async function runBenchmark() {
   const embP99 = percentile(embLatencies, 99);
   console.log(`   Embedding Latency: p50 = ${embPP50(embLatencies)}ms | p95 = ${embP95}ms | p99 = ${embP99}ms`);
 
-  // 6. Compare Exact Scan vs HNSW ANN Cosine Query
   console.log('\n⏳ Running Exact Scan vs HNSW Vector Search Benchmarks...');
   const exactLatencies: number[] = [];
   const hnswLatencies: number[] = [];
@@ -159,7 +153,6 @@ async function runBenchmark() {
   console.log(`   Exact Scan: p50 = ${exactP50}ms | p95 = ${exactP95}ms | Recall@5 = ${recallExact}% | MRR = ${mrrExact}`);
   console.log(`   HNSW ANN:   p50 = ${hnswP50}ms | p95 = ${hnswP95}ms | Recall@5 = ${recallHnsw}% | MRR = ${mrrHnsw}`);
 
-  // 7. Compare Pure Vector vs Hybrid Retrieval (RRF)
   console.log('\n⏳ Running Pure Vector vs Hybrid (Vector + Keyword RRF) Retrieval...');
   const hybridLatencies: number[] = [];
   let hybridHits = 0;
@@ -189,7 +182,6 @@ async function runBenchmark() {
 
   console.log(`   Hybrid (RRF): p50 = ${hybridP50}ms | p95 = ${hybridP95}ms | Recall@5 = ${recallHybrid}% | MRR = ${mrrHybrid}`);
 
-  // 8. End-to-End RAG Pipeline Latency (5 Sample Queries)
   console.log('\n⏳ Running End-to-End RAG Pipeline Latency (LangChain RunnableSequence)...');
   const ragLatencies: number[] = [];
   const testSub = queries.slice(0, 5);
@@ -204,7 +196,6 @@ async function runBenchmark() {
   const ragP95 = percentile(ragLatencies, 95);
   console.log(`   End-to-End RAG: p50 = ${ragP50}ms | p95 = ${ragP95}ms`);
 
-  // 9. Write Results to docs/benchmarks.md Automatically
   const benchmarkDoc = `# GrowEarn AI & Vector Search Benchmarks
 
 *Automated Benchmark Suite Executed on: ${new Date().toISOString()}*

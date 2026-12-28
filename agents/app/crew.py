@@ -15,12 +15,7 @@ from .tools import search_tavily, lookup_growearn_catalog
 logger = logging.getLogger("growearn-agents")
 
 def build_agentic_roadmap(req: RoadmapRequest) -> RoadmapResponse:
-    """
-    Executes a 3-agent CrewAI workflow:
-    1. Researcher Agent: Uses Tavily to discover authoritative documentation and industry-standard tools.
-    2. Planner Agent: Synthesizes research and verified user skills into a structured 4-phase roadmap with courses and mentors.
-    3. Reviewer Agent: Audits prerequisites, pacing, resource validity, and capstone project practicality.
-    """
+    """Runs the Researcher -> Planner -> Reviewer CrewAI sequence for a career roadmap."""
     groq_api_key = os.getenv("GROQ_API_KEY", "").strip()
     groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
     if groq_model.startswith("openai/"):
@@ -28,7 +23,6 @@ def build_agentic_roadmap(req: RoadmapRequest) -> RoadmapResponse:
 
     dynamic_trace: List[AgentTraceStep] = []
 
-    # Attempt execution with real CrewAI if installed and configured with GROQ_API_KEY
     if groq_api_key:
         try:
             from crewai import Agent, Crew, Process, Task, LLM
@@ -129,7 +123,6 @@ def build_agentic_roadmap(req: RoadmapRequest) -> RoadmapResponse:
                 summary="Approved roadmap: verified industry alignment, realistic 16-week timeline, and project milestones."
             ))
 
-            # Check if output_pydantic was parsed directly by CrewAI
             pydantic_res = getattr(task3, "output", None) and getattr(task3.output, "pydantic", None)
             if not pydantic_res:
                 pydantic_res = getattr(crew_output, "pydantic", None)
@@ -140,7 +133,6 @@ def build_agentic_roadmap(req: RoadmapRequest) -> RoadmapResponse:
                 pydantic_res.review_status = "APPROVED"
                 return pydantic_res
 
-            # Fallback to parsing raw text JSON if pydantic output was not directly set
             output_text = str(crew_output)
             try:
                 parsed = json.loads(output_text) if isinstance(output_text, str) else output_text
@@ -165,8 +157,7 @@ def build_agentic_roadmap(req: RoadmapRequest) -> RoadmapResponse:
     else:
         logger.info("[CrewAI] GROQ_API_KEY not configured. Running deterministic multi-agent synthesis pipeline.")
 
-    # High-reliability deterministic multi-agent synthesis pipeline
-    # Guaranteed to succeed even when offline or in test environments
+    # Fallback roadmap when CrewAI or Groq is unavailable.
     research_results = search_tavily(req.role)
     catalog_results = lookup_growearn_catalog(req.role)
 

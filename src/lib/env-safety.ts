@@ -1,6 +1,3 @@
-// Environment Safety Validator
-// Strictly forbids unsafe production / demo combinations.
-
 export interface EnvSafetyConfig {
   APP_ENV?: string;
   DATABASE_URL?: string;
@@ -13,7 +10,7 @@ export function validateAppEnvSafety(config?: EnvSafetyConfig): void {
   const dbUrl = config?.DATABASE_URL || process.env.DATABASE_URL || '';
   const cfEnv = (config?.CASHFREE_ENVIRONMENT || process.env.CASHFREE_ENVIRONMENT || 'sandbox').toLowerCase();
 
-  // Guard 1: APP_ENV=demo must never point to production database
+  // Demo mode must never connect to a production database or live payment keys.
   if (appEnv === 'demo') {
     const isProductionDb =
       dbUrl.includes('prod') ||
@@ -34,7 +31,6 @@ export function validateAppEnvSafety(config?: EnvSafetyConfig): void {
     }
   }
 
-  // Guard 2: Production environment cannot use mock AI or localhost credentials
   if (appEnv === 'production') {
     if (process.env.MOCK_AI === 'true') {
       throw new Error('FATAL: MOCK_AI cannot be enabled in production environment.');

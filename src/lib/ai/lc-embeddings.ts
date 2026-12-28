@@ -6,9 +6,7 @@ export interface BgeM3EmbeddingsParams extends EmbeddingsParams {
   model?: string;
 }
 
-/**
- * LangChain-compatible Embeddings implementation wrapping Growearn's local BGE-M3 provider.
- */
+// LangChain adapter for the local BGE-M3 embedding provider.
 export class BgeM3Embeddings extends Embeddings {
   private provider: LocalBGE3EmbeddingProvider;
   readonly dimension: number = EMBEDDING_DIMENSION;
