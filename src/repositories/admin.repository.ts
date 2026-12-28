@@ -2,7 +2,6 @@ import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 
 export class AdminRepository {
-  // Get real-time platform metrics.
   static async getPlatformStats() {
     const totalUsers = await prisma.user.count();
     const learnersCount = await prisma.user.count({ where: { role: 'LEARNER' } });
@@ -43,7 +42,6 @@ export class AdminRepository {
     };
   }
 
-  // List users with pagination and search.
   static async listUsers(params: {
     query?: string;
     role?: string;
@@ -99,7 +97,7 @@ export class AdminRepository {
     return { users, total };
   }
 
-  // Update user role by administrator with last-admin safeguard.
+  // Rejects demoting the last remaining admin.
   static async updateUserRole(adminUserId: string, targetUserId: string, newRole: string) {
     const canonicalRole = newRole.toUpperCase().trim();
     const validRoles = ['LEARNER', 'FREELANCER', 'MENTOR', 'COMPANY', 'ADMIN'];

@@ -226,7 +226,6 @@ export class JobRepository implements IJobProvider {
       },
     });
 
-    // Auto-ingest into PostgreSQL pgvector using BGE-M3 (1024 dims)
     RAGSyncService.triggerSyncJob(job.id);
 
     return job;
