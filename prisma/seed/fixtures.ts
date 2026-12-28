@@ -1,5 +1,4 @@
-// Demo & Staging Fixture Seed
-// Strictly refuses to run in production environments (APP_ENV=production).
+// Demo and staging fixture seed; refuses to run when APP_ENV=production.
 
 import { PrismaClient } from '@prisma/client';
 import { seedReferenceData } from './reference';
