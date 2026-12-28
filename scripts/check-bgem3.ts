@@ -1,7 +1,4 @@
-/**
- * @file check-bgem3.ts
- * @description Standalone diagnostic tool to check BGE-M3 local embedding service setup and health.
- */
+// Checks BGE-M3 local embedding service setup and health.
 
 import { getEmbeddingProvider, EMBEDDING_DIMENSION } from '../src/lib/ai/embeddings';
 

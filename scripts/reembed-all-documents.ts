@@ -1,19 +1,4 @@
-/**
- * @file reembed-all-documents.ts
- * @description Production script to re-embed all RAG entities in PostgreSQL using Local BGE-M3 (1024 dims).
- * 
- * Re-embeds:
- * 1. Technical Courses (metadata: courseId)
- * 2. Mentors (metadata: mentorProfileId, userId)
- * 3. Jobs (metadata: jobId)
- * 4. Roadmaps (metadata: roadmapId)
- * 5. Platform Ecosystem & Knowledge Documents
- * 
- * Strict Production Rules:
- * - 100% Real inference via local BGE-M3 model.
- * - Exact 1024-dimension vector verification.
- * - Zero synthetic / fake vectors.
- */
+// Re-embeds courses, mentors, jobs, roadmaps, and knowledge docs using BGE-M3 (1024 dims).
 
 import { prisma } from '../src/lib/prisma';
 import { generateEmbedding, EMBEDDING_DIMENSION, getEmbeddingProvider } from '../src/lib/ai/embeddings';

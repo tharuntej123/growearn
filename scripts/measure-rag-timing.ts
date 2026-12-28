@@ -26,7 +26,6 @@ async function runBenchmark() {
   console.log('📊 GROWEARN PRODUCTION RAG & HNSW VECTOR SEARCH BENCHMARK');
   console.log('================================================================================\n');
 
-  // 1. Verify Database Connectivity
   try {
     await prisma.$queryRaw`SELECT 1`;
     console.log('✅ PostgreSQL Connection: HEALTHY');
@@ -37,7 +36,6 @@ async function runBenchmark() {
     process.exit(1);
   }
 
-  // 2. Verify Embedding Model Connectivity
   const embeddingProvider = getEmbeddingProvider();
   const embHealth = await embeddingProvider.checkHealth();
   if (!embHealth.healthy) {
