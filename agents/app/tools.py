@@ -24,9 +24,7 @@ CURATED_RESOURCES_FALLBACK: Dict[str, List[Dict[str, str]]] = {
 }
 
 def search_tavily(query: str) -> List[Dict[str, str]]:
-    """
-    Search the live web for authoritative documentation, tutorials, and repositories using Tavily.
-    """
+    """Queries Tavily for web docs and falls back to curated links if unconfigured or failing."""
     api_key = os.getenv("TAVILY_API_KEY", "").strip()
     if not api_key or "your_tavily" in api_key:
         logger.info("[TavilyTool] TAVILY_API_KEY not configured, using curated technical references.")
@@ -71,15 +69,11 @@ def _get_curated_fallback(query: str) -> List[Dict[str, str]]:
     ]
 
 def lookup_growearn_catalog(skill_or_role: str) -> Dict[str, Any]:
-    """
-    Lookup matching courses and expert mentors from the Growearn platform catalog.
-    Queries the live platform API or returns dynamic catalog recommendations based on the domain.
-    """
+    """Fetches matching courses and mentors from the GrowEarn API, or falls back to domain defaults."""
     q = skill_or_role.strip()
     api_base = os.getenv("GROWEARN_API_BASE", "http://127.0.0.1:3000")
     internal_key = os.getenv("INTERNAL_SERVICE_KEY", "")
 
-    # Attempt to query live GrowEarn catalog API
     try:
         headers = {}
         if internal_key:
@@ -96,7 +90,7 @@ def lookup_growearn_catalog(skill_or_role: str) -> Dict[str, Any]:
     except Exception as e:
         logger.debug(f"[CatalogTool] Catalog API call bypassed: {e}")
 
-    # Honest dynamic fallback based on requested domain
+    # Static catalog fallback when the main API is unreachable.
     courses = [
         {"title": f"Mastering {q.title()}: From Foundations to Production", "level": "BEGINNER_TO_ADVANCED", "match_score": 90, "url": "/courses"},
         {"title": f"High-Performance System Architecture with {q.title()}", "level": "ADVANCED", "match_score": 85, "url": "/courses"},
