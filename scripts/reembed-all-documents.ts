@@ -23,14 +23,12 @@ async function reembedAll() {
   }
   console.log('✅ Local BGE-M3 service health check passed.\n');
 
-  // 1. Clear existing chunks
   console.log('🧹 Clearing previous vector records from document_chunks...');
   await prisma.$executeRawUnsafe(`DELETE FROM document_chunks;`);
   console.log('✅ document_chunks cleared.\n');
 
   let totalIngested = 0;
 
-  // 2. Re-embed Technical Courses
   console.log('📚 Re-embedding Technical Courses...');
   const courses = await prisma.course.findMany({
     where: { isPublished: true },
@@ -70,7 +68,6 @@ async function reembedAll() {
   }
   console.log(`✅ Re-embedded ${courses.length} courses into pgvector.\n`);
 
-  // 3. Re-embed Mentors
   console.log('🤝 Re-embedding Mentors...');
   const mentors = await prisma.mentorProfile.findMany({
     where: { isAvailable: true },
@@ -110,7 +107,6 @@ async function reembedAll() {
   }
   console.log(`✅ Re-embedded ${mentors.length} mentors into pgvector.\n`);
 
-  // 4. Re-embed Jobs
   console.log('💼 Re-embedding Industry Jobs...');
   const jobs = await prisma.job.findMany({
     where: { status: 'OPEN' },
@@ -154,7 +150,6 @@ async function reembedAll() {
   }
   console.log(`✅ Re-embedded ${jobs.length} jobs into pgvector.\n`);
 
-  // 5. Re-embed Roadmaps Catalog
   console.log('🗺️ Re-embedding Career Roadmaps...');
   for (const rm of PRODUCTION_ROADMAPS_CATALOG) {
     const text = `Career Roadmap: ${rm.title}\nCategory: ${rm.category}\nTarget Role: ${rm.targetRole}\nSummary: ${rm.summary}\nFinal Milestone: ${rm.finalMilestone}`;
@@ -187,7 +182,6 @@ async function reembedAll() {
   }
   console.log(`✅ Re-embedded ${PRODUCTION_ROADMAPS_CATALOG.length} career roadmaps into pgvector.\n`);
 
-  // 6. Platform Overview Knowledge
   console.log('🌐 Re-embedding Platform Ecosystem Overview...');
   const platformDoc = `GrowEarn is a unified platform connecting 4 canonical profiles:
 1. Learner: Discovers career roadmaps, enrolls in structured courses, books 1-on-1 mentorship sessions, and earns verifiable skill certificates.
