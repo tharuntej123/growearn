@@ -3,7 +3,7 @@
 ## 1. Authentication & Google OAuth Security
 
 ### Exclusive Google OAuth 2.0 / OpenID Connect Provider
-- GroEarn operates exclusively with Google OAuth 2.0 with OpenID Connect. Legacy custom JWT issuing, password-based authentication, and email/password registration have been retired.
+- GrowEarn operates exclusively with Google OAuth 2.0 with OpenID Connect. Legacy custom JWT issuing, password-based authentication, and email/password registration have been retired.
 - Identity tokens (`id_token`) are verified cryptographically using Google's public JWKS certificates (`google-auth-library`), validating issuer (`accounts.google.com`), audience (`GOOGLE_CLIENT_ID`), expiration, and cryptographic signature.
 - PKCE (Proof Key for Code Exchange with SHA-256) and cryptographically signed `state` parameters are enforced to prevent authorization code interception and CSRF attacks.
 
@@ -13,7 +13,7 @@
 - Application-managed sessions are signed using `jose` with `HS256` and backed by the PostgreSQL `Session` table for instantaneous server-side revocation.
 
 ### Cookie Configuration
-- **Cookie Name**: `groearn_session`
+- **Cookie Name**: `growearn_session`
 - **HttpOnly**: `true` (Protects session tokens from client-side script access and XSS theft).
 - **Secure**: `true` in production or HTTPS environments.
 - **SameSite**: `lax` (Mitigates CSRF vulnerabilities while enabling navigation).
@@ -22,7 +22,7 @@
 
 ### Account Linking & Takeover Prevention
 - Silent automatic account linking based solely on email matches is prohibited.
-- When an existing GroEarn account matches a Google email that is not yet linked, the user is required to confirm account ownership via a cryptographically signed linking token before provider identity mapping is established in the `Account` table.
+- When an existing GrowEarn account matches a Google email that is not yet linked, the user is required to confirm account ownership via a cryptographically signed linking token before provider identity mapping is established in the `Account` table.
 
 ---
 

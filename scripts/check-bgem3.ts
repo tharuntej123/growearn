@@ -7,7 +7,7 @@ import { getEmbeddingProvider, EMBEDDING_DIMENSION } from '../src/lib/ai/embeddi
 
 async function main() {
   console.log('================================================================================');
-  console.log('🧠 GROEARN BGE-M3 LOCAL EMBEDDING SERVICE DIAGNOSTIC');
+  console.log('🧠 GROWEARN BGE-M3 LOCAL EMBEDDING SERVICE DIAGNOSTIC');
   console.log('================================================================================\n');
 
   const provider = getEmbeddingProvider();

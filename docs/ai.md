@@ -1,6 +1,6 @@
 # AI, Vector Engine & LangChain Architecture
 
-Growearn implements an enterprise RAG pipeline combining LangChain orchestration, Groq LLM inference, 1024-dimensional BGE-M3 embeddings, pgvector HNSW ANN search, and reciprocal rank fusion (RRF) hybrid search.
+GrowEarn implements an enterprise RAG pipeline combining LangChain orchestration, Groq LLM inference, 1024-dimensional BGE-M3 embeddings, pgvector HNSW ANN search, and reciprocal rank fusion (RRF) hybrid search.
 
 ---
 
@@ -52,7 +52,7 @@ Growearn implements an enterprise RAG pipeline combining LangChain orchestration
 
 ## 2. LangChain Integration (`src/lib/ai/`)
 
-Rather than unmanaged direct HTTP requests, Growearn's RAG and prompt management uses **LangChain**:
+Rather than unmanaged direct HTTP requests, GrowEarn's RAG and prompt management uses **LangChain**:
 
 - **`BgeM3Embeddings` (`src/lib/ai/lc-embeddings.ts`)**:
   - Implements LangChain's abstract `Embeddings` base class (`embedQuery`, `embedDocuments`).
@@ -90,7 +90,7 @@ Rather than unmanaged direct HTTP requests, Growearn's RAG and prompt management
 
 ## 3. ANN Vector Search & HNSW Indexing
 
-Growearn stores document embeddings in the `document_chunks` table in PostgreSQL 16 using `pgvector`:
+GrowEarn stores document embeddings in the `document_chunks` table in PostgreSQL 16 using `pgvector`:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -120,7 +120,7 @@ This guarantees an optimal trade-off between sub-5ms query latency and high sear
 
 ## 4. Hybrid Search with Reciprocal Rank Fusion (RRF)
 
-Growearn supports hybrid retrieval (`mode = 'hybrid'`) combining semantic ANN cosine search and lexical full-text keyword search:
+GrowEarn supports hybrid retrieval (`mode = 'hybrid'`) combining semantic ANN cosine search and lexical full-text keyword search:
 1. **Dense Vector Search**: Top $K$ items ranked by cosine similarity ($1 - \text{cosine\_distance}$).
 2. **Lexical Keyword Search**: Top $K$ items ranked by PostgreSQL `ts_rank_cd(tsv, websearch_to_tsquery('english', query))`.
 3. **RRF Aggregation**: For each candidate document $d$, its hybrid score is calculated as:
