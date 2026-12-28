@@ -214,8 +214,26 @@ export async function GET(req: NextRequest) {
       scoredCandidates.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
     }
 
+    const visibleCandidates = scoredCandidates.slice(0, topK);
+
+    // Keep a record of who searched the directory and which profiles were shown (ids only)
+    await prisma.auditLog
+      .create({
+        data: {
+          userId: authUser.id,
+          action: 'CANDIDATE_DIRECTORY_SEARCH',
+          resource: 'User',
+          details: {
+            role: authUser.role,
+            filters: { search: search ?? null, skill: skill ?? null, location: location ?? null, jobId: jobId ?? null },
+            candidateIds: visibleCandidates.map((candidate) => candidate.id),
+          },
+        },
+      })
+      .catch((auditError) => logger.error('[Candidates:API:Audit]', auditError));
+
     return apiSuccess({
-      candidates: scoredCandidates.slice(0, topK),
+      candidates: visibleCandidates,
       targetJob,
       searchMode: isVectorSearchApplied ? 'SEMANTIC_RAG' : 'DETERMINISTIC_HYBRID_FALLBACK',
       totalCount: scoredCandidates.length,

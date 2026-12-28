@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-GroEarn uses **Cashfree Payments (PG API v2023-08-01)** as its sole, production-grade payment gateway. All active legacy Razorpay integrations, packages, and code branches have been completely removed.
+GrowEarn uses **Cashfree Payments (PG API v2023-08-01)** as its sole, production-grade payment gateway. All active legacy Razorpay integrations, packages, and code branches have been completely removed.
 
 ### Core Payment Principles:
 - **Server-Authoritative Pricing**: The client never specifies the price or currency. Prices are resolved from PostgreSQL (`Course.price` or `MentorProfile.hourlyRate`).

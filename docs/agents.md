@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Growearn integrates an autonomous multi-agent career planning subsystem powered by **CrewAI**, **FastAPI**, and **Tavily Search**. The multi-agent service runs as a containerized microservice alongside the Next.js frontend and PostgreSQL/Ollama infrastructure, exposed internally on port `8000`. Inter-service calls are authenticated via `X-Internal-Secret` with constant-time HMAC validation.
+GrowEarn integrates an autonomous multi-agent career planning subsystem powered by **CrewAI**, **FastAPI**, and **Tavily Search**. The multi-agent service runs as a containerized microservice alongside the Next.js frontend and PostgreSQL/Ollama infrastructure, exposed internally on port `8000`. Inter-service calls are authenticated via `X-Internal-Secret` with constant-time HMAC validation.
 
 When a learner requests an advanced career roadmap on `/learner/dashboard`, the Next.js API route (`/api/ai/roadmap/agentic`) delegates the planning lifecycle to the CrewAI service. If the agent service is unavailable, unconfigured, or times out (>60s), the platform gracefully degrades to an atomic, deterministic single-pass roadmap generator to guarantee 100% uptime.
 
@@ -31,7 +31,7 @@ The multi-agent workflow is structured as a sequential Crew of three specialized
 │ 2. Senior Curriculum Architect & Career Planner (Planner)    │
 │    • Role: Curriculum Architect                             │
 │    • Goal: Synthesize research into 4 phased milestones     │
-│    • Tools: Growearn Platform Catalog Search (DB items)     │
+│    • Tools: GrowEarn Platform Catalog Search (DB items)     │
 └──────────────────────────┬──────────────────────────────────┘
                            │ Agent Output (Structured Phases)
                            ▼
@@ -61,7 +61,7 @@ The multi-agent workflow is structured as a sequential Crew of three specialized
    - **Role**: `Senior Curriculum Architect & Career Planner`
    - **Goal**: Synthesize labor market findings into four actionable, phased progression milestones (`Fundamentals`, `Intermediate & System Design`, `Advanced Production Patterns`, `Interview Prep & Capstone`).
    - **Backstory**: Staff educator who designs high-conversion university and corporate engineering bootcamps.
-   - **Tools**: `GrowearnCatalogLookupTool` (retrieves relevant verified courses and mentors from Growearn).
+   - **Tools**: `GrowearnCatalogLookupTool` (retrieves relevant verified courses and mentors from GrowEarn).
 
 3. **Principal Engineering Reviewer Agent**
    - **Role**: `Principal Engineering Mentor & Quality Auditor`
@@ -79,7 +79,7 @@ The multi-agent workflow is structured as a sequential Crew of three specialized
   - Includes graceful mock/offline fallback if `TAVILY_API_KEY` is not supplied.
 
 - **`GrowearnCatalogLookupTool` (`agents/app/tools.py`)**:
-  - Queries internal Growearn courses and expert mentors matching the requested technical domain.
+  - Queries internal GrowEarn courses and expert mentors matching the requested technical domain.
   - Returns structured catalog references to ground milestones in available platform offerings.
 
 ---
