@@ -19,6 +19,9 @@ export async function GET(req: NextRequest) {
     return apiSuccess(earnings);
   } catch (_e) {
     const error = _e as Error;
+    if (error.message.includes('Mentor profile not found')) {
+      return apiError('No mentor profile exists for this account', 'MENTOR_PROFILE_NOT_FOUND', 404);
+    }
     logger.error('[MentorEarnings:Error]', error);
     return apiError(error.message || 'Failed to retrieve mentor earnings', 'EARNINGS_FETCH_ERROR', 500);
   }

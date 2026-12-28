@@ -23,7 +23,7 @@ function percentile(arr: number[], p: number): number {
 
 async function runBenchmark() {
   console.log('================================================================================');
-  console.log('📊 GROEARN PRODUCTION RAG & HNSW VECTOR SEARCH BENCHMARK');
+  console.log('📊 GROWEARN PRODUCTION RAG & HNSW VECTOR SEARCH BENCHMARK');
   console.log('================================================================================\n');
 
   // 1. Verify Database Connectivity
@@ -205,7 +205,7 @@ async function runBenchmark() {
   console.log(`   End-to-End RAG: p50 = ${ragP50}ms | p95 = ${ragP95}ms`);
 
   // 9. Write Results to docs/benchmarks.md Automatically
-  const benchmarkDoc = `# GroEarn AI & Vector Search Benchmarks
+  const benchmarkDoc = `# GrowEarn AI & Vector Search Benchmarks
 
 *Automated Benchmark Suite Executed on: ${new Date().toISOString()}*
 

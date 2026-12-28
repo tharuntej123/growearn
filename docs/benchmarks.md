@@ -1,4 +1,4 @@
-# GroEarn AI & Vector Search Benchmarks
+# GrowEarn AI & Vector Search Benchmarks
 
 *Benchmark Suite: `npm run benchmark` (`scripts/measure-rag-timing.ts`)*
 

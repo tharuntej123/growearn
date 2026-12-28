@@ -7,6 +7,21 @@ import { MessagingRepository } from '@/repositories/messaging.repository';
 import { enforceRateLimit } from '@/lib/rate-limiter';
 import { z } from 'zod';
 
+const mentorProfileSchema = z.object({
+  bio: z.string().trim().min(1).max(2000).optional(),
+  expertise: z
+    .union([z.string(), z.array(z.string())])
+    .transform((value) => (Array.isArray(value) ? value.join(', ') : value).trim())
+    .pipe(z.string().min(1).max(500))
+    .optional(),
+  hourlyRate: z.number().min(0).max(100000).optional(),
+  yearsExperience: z.number().int().min(0).max(60).optional(),
+  company: z.string().trim().max(120).optional(),
+  title: z.string().trim().max(120).optional(),
+  isAvailable: z.boolean().optional(),
+  availability: z.string().trim().max(200).optional(),
+});
+
 const requestMentorshipSchema = z.object({
   topic: z.string().min(3, 'Topic must be at least 3 characters'),
   message: z.string().min(10, 'Message must be at least 10 characters'),
@@ -356,16 +371,12 @@ export class MentorController {
       }
 
       const body = await req.json();
-      const mentorProfile = await MentorRepository.upsertMentorProfile(authUser.id, {
-        hourlyRate: typeof body.hourlyRate === 'number' ? body.hourlyRate : undefined,
-        bio: body.bio,
-        expertise: body.expertise,
-        yearsExperience: typeof body.yearsExperience === 'number' ? body.yearsExperience : undefined,
-        company: body.company,
-        title: body.title,
-        isAvailable: body.isAvailable,
-        availability: body.availability,
-      });
+      const validated = mentorProfileSchema.safeParse(body);
+      if (!validated.success) {
+        return apiError(validated.error.issues[0]?.message || 'Invalid mentor profile data', 'VALIDATION_ERROR', 400);
+      }
+
+      const mentorProfile = await MentorRepository.upsertMentorProfile(authUser.id, validated.data);
 
       return apiSuccess({ mentorProfile });
     } catch (_e) {

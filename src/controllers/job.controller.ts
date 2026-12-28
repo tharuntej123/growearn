@@ -274,6 +274,15 @@ export class JobController {
         return apiError('Cannot apply to your own job listing', 'BAD_REQUEST', 400);
       }
 
+      // A second application must not reset the company's decision (shortlisted, rejected, ...)
+      const existingApplication = await prisma.application.findUnique({
+        where: { jobId_applicantId: { jobId: job.id, applicantId: authUser.id } },
+        select: { id: true },
+      });
+      if (existingApplication) {
+        return apiError('You have already applied to this job', 'ALREADY_APPLIED', 409);
+      }
+
       const body = await req.json();
       const validated = applyJobSchema.safeParse(body);
       if (!validated.success) {
