@@ -1,6 +1,5 @@
 import { logger } from '@/lib/logger';
-// LangChain Vector Retriever for PostgreSQL pgvector.
-// Enforces role-based source-type allowlists and candidate retrieval audit logging.
+// pgvector retriever that enforces per-role source filters and logs candidate lookups.
 
 import { BaseRetriever, BaseRetrieverInput } from '@langchain/core/retrievers';
 import { Document } from '@langchain/core/documents';
@@ -53,7 +52,6 @@ export class PgVectorRetriever extends BaseRetriever {
     this.isVerifiedCompany = options.isVerifiedCompany ?? true;
   }
 
-  // Core LangChain retrieval method.
   async _getRelevantDocuments(query: string): Promise<Document[]> {
     const records = await this.retrieveRecords(query);
 
@@ -72,28 +70,25 @@ export class PgVectorRetriever extends BaseRetriever {
     );
   }
 
-  // Retrieves raw document chunk records with exact similarity scores and role boundary enforcement.
   async retrieveRecords(query: string): Promise<DocumentChunkRecord[]> {
     if (!query || query.trim().length === 0) {
       return [];
     }
 
     let allowedSources = [...(ROLE_ALLOWED_SOURCE_TYPES[this.userRole] || ['course', 'mentor', 'job'])];
-    // If COMPANY role has not been admin-verified, strictly disallow candidate retrieval
+    // Unverified companies cannot query candidate profiles.
     if (this.userRole === 'COMPANY' && !this.isVerifiedCompany) {
       allowedSources = allowedSources.filter((s) => s !== 'candidate');
     }
     let effectiveFilter: string | string[] | undefined = undefined;
 
     if (this.sourceType && this.sourceType.trim() !== '') {
-      // If caller requests a source type not permitted for their role, reject immediately.
       if (!allowedSources.includes(this.sourceType)) {
         return [];
       }
       effectiveFilter = this.sourceType;
     } else {
-      // General queries: If role cannot access candidates (e.g. LEARNER, FREELANCER),
-      // restrict search filter explicitly to allowed non-PII sources.
+      // Keep candidate chunks out of general queries for roles without candidate access.
       if (!allowedSources.includes('candidate')) {
         effectiveFilter = allowedSources;
       }
@@ -105,13 +100,12 @@ export class PgVectorRetriever extends BaseRetriever {
         ? await PgVectorStore.hybridSearch(query, queryEmbedding, this.topK, effectiveFilter)
         : await PgVectorStore.similaritySearch(queryEmbedding, this.topK, effectiveFilter);
 
-    // Filter by similarity threshold
     const filtered =
       this.minSimilarity > 0
         ? results.filter((r) => (r.similarity ?? 0) >= this.minSimilarity)
         : results;
 
-    // Defense-in-depth: scrub any candidate PII fields that should never be exposed
+    // Scrub candidate contact fields before returning any chunk.
     filtered.forEach((r) => {
       if (r.sourceType === 'candidate' && r.metadata) {
         delete (r.metadata as Record<string, any>).email;
@@ -120,7 +114,6 @@ export class PgVectorRetriever extends BaseRetriever {
       }
     });
 
-    // Audit Logging: If candidate chunks were retrieved by COMPANY or ADMIN, write audit record
     const candidateChunks = filtered.filter((r) => r.sourceType === 'candidate');
     if (candidateChunks.length > 0 && (this.userRole === 'COMPANY' || this.userRole === 'ADMIN')) {
       try {
@@ -145,7 +138,6 @@ export class PgVectorRetriever extends BaseRetriever {
     return filtered;
   }
 
-  // Helper to format retrieved documents into a clean context string for LLM prompting.
   static formatDocsForPrompt(docs: DocumentChunkRecord[] | Document[]): string {
     if (!docs || docs.length === 0) {
       return 'No relevant context documents found in the database.';

@@ -6,9 +6,7 @@ export interface LangChainLLMOptions {
   model?: string;
 }
 
-/**
- * Returns a production ChatGroq instance configured with resilient LangChain model fallbacks.
- */
+// ChatGroq client with fallback models configured.
 export function getLangChainChatGroq(options?: LangChainLLMOptions) {
   const apiKey = (
     process.env.GROQ_API_KEY ||

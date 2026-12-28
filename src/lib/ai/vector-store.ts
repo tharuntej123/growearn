@@ -33,10 +33,7 @@ interface RawSimilarityRow {
   similarity: number;
 }
 
-/**
- * Format a JavaScript number array into a pgvector string literal format: "[0.123,0.456,...]"
- * Validates dimension strictly against EMBEDDING_DIMENSION (1024).
- */
+// Formats a 1024-dim number array as a pgvector string literal like "[0.123,0.456,...]".
 export function formatVectorForPg(vector: number[]): string {
   if (!Array.isArray(vector) || vector.length !== EMBEDDING_DIMENSION) {
     throw new Error(

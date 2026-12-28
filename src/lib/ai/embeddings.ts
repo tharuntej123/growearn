@@ -1,4 +1,4 @@
-// Local BGE-M3 (1024 dimensions) embedding service via Ollama / local model serving.
+// Local BGE-M3 (1024-dim) embeddings served through Ollama.
 
 export const EMBEDDING_DIMENSION = 1024;
 
@@ -10,7 +10,6 @@ export interface EmbeddingProvider {
   checkHealth(): Promise<{ healthy: boolean; model: string; error?: string }>;
 }
 
-// In-memory LRU Cache for query embeddings
 class EmbeddingLRUCache {
   private capacity: number;
   private ttlMs: number;

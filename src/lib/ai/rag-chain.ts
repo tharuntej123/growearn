@@ -34,10 +34,7 @@ export interface RAGChainInput {
   preRetrievedDocs?: Document[];
 }
 
-/**
- * Builds a real LangChain RunnableSequence:
- * Input -> PgVectorRetriever -> format context -> ragPromptTemplate -> ChatGroq -> StringOutputParser
- */
+// Builds the RAG chain: retriever -> context formatting -> prompt -> Groq -> text.
 export function buildRunnableRAGChain(retriever: PgVectorRetriever) {
   const model = getLangChainChatGroq({ temperature: 0.2 });
   const parser = new StringOutputParser();
@@ -246,7 +243,6 @@ export class ProductionRAGChain {
       }
     }
 
-    // 5. Generate Intent-Specific Recommended Actions
     const recommendedActions = this.getRecommendedActions(intent);
 
     return {
